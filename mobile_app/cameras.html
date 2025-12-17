@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport"/>
+<title>Security Cameras</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script>
+    tailwind.config = {
+        darkMode: "class",
+        theme: {
+            extend: {
+                colors: {
+                    "primary": "#137fec",
+                    "background-light": "#f6f7f8",
+                    "background-dark": "#101922",
+                    "surface-dark": "#233648",
+                },
+                fontFamily: {
+                    "display": ["Inter", "sans-serif"]
+                },
+            },
+        },
+    }
+</script>
+</head>
+<body class="bg-background-light dark:bg-background-dark font-display text-slate-900 dark:text-white antialiased">
+<div class="min-h-screen max-w-md mx-auto pb-20">
+    <!-- Header -->
+    <header class="p-4 flex items-center justify-between">
+        <div class="flex items-center gap-4">
+            <a href="index.html" class="p-2 -ml-2">
+                <span class="material-symbols-outlined">arrow_back</span>
+            </a>
+            <h1 class="text-xl font-bold">Cameras</h1>
+        </div>
+        <div class="flex items-center gap-2 bg-green-500/10 text-green-500 px-3 py-1 rounded-full text-sm">
+            <span class="material-symbols-outlined text-sm">shield</span>
+            <span class="font-medium">Armed</span>
+        </div>
+    </header>
+
+    <!-- Main Camera View -->
+    <div class="px-4 mb-4">
+        <div class="relative aspect-video rounded-2xl overflow-hidden bg-black">
+            <div class="absolute inset-0 bg-cover bg-center" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuDVb9Mt8Sxwq7H5y27f3tG-NtN9jD3KgbFSyxUtFK_qoUFGzG4poFg-Mhipl8q_Ma8uRetlDQUvp_nZ-B3uLbNSn2np4FcFhxpLV2tSAKt3TsIqJQyRLs_hlmdEi1eaB0QXNt2C912iIuWKaAOpPhR-IorEhCeKwOPV5LmciHVQhC8iHkupkXKLFMPd_UHw5_K6IMyNbD20JxExwh7Z4QsYYBDs0sAhfn5ivdLLmft5ycCO82jegX1uv5NOQxCRwQ-rP_v-33VDOROD');"></div>
+            <div class="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent"></div>
+            <div class="absolute top-3 left-3 flex items-center gap-2">
+                <div class="bg-red-500 text-white text-xs font-bold px-2 py-1 rounded flex items-center gap-1">
+                    <div class="w-1.5 h-1.5 rounded-full bg-white animate-pulse"></div>
+                    LIVE
+                </div>
+                <span class="text-white font-medium text-sm">Front Porch</span>
+            </div>
+            <div class="absolute top-3 right-3 flex gap-2">
+                <button class="bg-black/50 text-white p-1.5 rounded-full">
+                    <span class="material-symbols-outlined text-lg">fullscreen</span>
+                </button>
+                <button class="bg-black/50 text-white p-1.5 rounded-full">
+                    <span class="material-symbols-outlined text-lg">mic</span>
+                </button>
+            </div>
+            <div class="absolute bottom-3 left-3 right-3 flex items-center justify-between">
+                <span class="text-white/80 text-xs">Dec 17 • 10:32 AM</span>
+                <button class="bg-red-500 text-white px-3 py-1 rounded-lg text-sm font-medium">
+                    Record
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Camera Thumbnails -->
+    <section class="px-4 mb-6">
+        <h2 class="text-lg font-bold mb-3">All Cameras</h2>
+        <div class="grid grid-cols-2 gap-3">
+            <div class="relative aspect-video rounded-xl overflow-hidden bg-black">
+                <div class="absolute inset-0 bg-cover bg-center" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuDVb9Mt8Sxwq7H5y27f3tG-NtN9jD3KgbFSyxUtFK_qoUFGzG4poFg-Mhipl8q_Ma8uRetlDQUvp_nZ-B3uLbNSn2np4FcFhxpLV2tSAKt3TsIqJQyRLs_hlmdEi1eaB0QXNt2C912iIuWKaAOpPhR-IorEhCeKwOPV5LmciHVQhC8iHkupkXKLFMPd_UHw5_K6IMyNbD20JxExwh7Z4QsYYBDs0sAhfn5ivdLLmft5ycCO82jegX1uv5NOQxCRwQ-rP_v-33VDOROD');"></div>
+                <div class="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent"></div>
+                <div class="absolute top-2 left-2 bg-red-500 text-white text-[10px] font-bold px-1.5 py-0.5 rounded flex items-center gap-1">
+                    <div class="w-1 h-1 rounded-full bg-white animate-pulse"></div>
+                    LIVE
+                </div>
+                <span class="absolute bottom-2 left-2 text-white font-medium text-xs">Front Porch</span>
+                <div class="absolute inset-0 ring-2 ring-primary rounded-xl"></div>
+            </div>
+            <div class="relative aspect-video rounded-xl overflow-hidden bg-black">
+                <div class="absolute inset-0 bg-cover bg-center" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuCPCzl1xpzYMYjwL_1QhMILxHxMqU-k_2jKmVGJHe1ZjWUWL1Iq3xjvZ9J7Vq_0fGdxNmRBxoGJQyFZk0vGMvxPmLlHpHpFfQ8kNmA');"></div>
+                <div class="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent"></div>
+                <div class="absolute top-2 left-2 bg-red-500 text-white text-[10px] font-bold px-1.5 py-0.5 rounded flex items-center gap-1">
+                    <div class="w-1 h-1 rounded-full bg-white animate-pulse"></div>
+                    LIVE
+                </div>
+                <span class="absolute bottom-2 left-2 text-white font-medium text-xs">Backyard</span>
+            </div>
+            <div class="relative aspect-video rounded-xl overflow-hidden bg-black">
+                <div class="absolute inset-0 bg-cover bg-center" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuBxF0z8K3xqYMhWl_1RgNILyIyNrV-l_3kLnWHKIf2AkXVXM2Jr4ykwA0K8Wr_1gHeYOnSCypHKRzGAl1wHNwYQnMmIqIqGgR9lOnB');"></div>
+                <div class="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent"></div>
+                <div class="absolute top-2 left-2 bg-red-500 text-white text-[10px] font-bold px-1.5 py-0.5 rounded flex items-center gap-1">
+                    <div class="w-1 h-1 rounded-full bg-white animate-pulse"></div>
+                    LIVE
+                </div>
+                <span class="absolute bottom-2 left-2 text-white font-medium text-xs">Garage</span>
+            </div>
+            <div class="relative aspect-video rounded-xl overflow-hidden bg-black">
+                <div class="absolute inset-0 bg-cover bg-center" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuDaG1h9L4zpaMiXm_2SiOJMyJzOrW-m_4lMoXILJg3BkYWYN3Kr5zlxB1L9Xs_2hIfZPnTDzqILSzHBm2xIOxZRoNnJrJrHhS0mPoC');"></div>
+                <div class="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent"></div>
+                <div class="absolute top-2 left-2 bg-gray-500 text-white text-[10px] font-bold px-1.5 py-0.5 rounded">
+                    OFFLINE
+                </div>
+                <span class="absolute bottom-2 left-2 text-white font-medium text-xs">Driveway</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- Security Status -->
+    <section class="px-4 mb-6">
+        <h2 class="text-lg font-bold mb-3">Security Status</h2>
+        <div class="space-y-2">
+            <div class="flex items-center justify-between p-3 bg-green-50 dark:bg-green-500/10 rounded-xl">
+                <div class="flex items-center gap-3">
+                    <span class="material-symbols-outlined text-green-500">lock</span>
+                    <span class="font-medium">Front Door</span>
+                </div>
+                <span class="text-green-600 font-medium text-sm">Locked</span>
+            </div>
+            <div class="flex items-center justify-between p-3 bg-green-50 dark:bg-green-500/10 rounded-xl">
+                <div class="flex items-center gap-3">
+                    <span class="material-symbols-outlined text-green-500">lock</span>
+                    <span class="font-medium">Back Door</span>
+                </div>
+                <span class="text-green-600 font-medium text-sm">Locked</span>
+            </div>
+            <div class="flex items-center justify-between p-3 bg-yellow-50 dark:bg-yellow-500/10 rounded-xl">
+                <div class="flex items-center gap-3">
+                    <span class="material-symbols-outlined text-yellow-500">window</span>
+                    <span class="font-medium">Living Room Window</span>
+                </div>
+                <span class="text-yellow-600 font-medium text-sm">Open</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- Recent Activity -->
+    <section class="px-4">
+        <h2 class="text-lg font-bold mb-3">Recent Activity</h2>
+        <div class="space-y-3">
+            <div class="flex items-center gap-3 bg-white dark:bg-surface-dark p-3 rounded-xl">
+                <div class="w-10 h-10 rounded-full bg-blue-100 dark:bg-blue-500/20 flex items-center justify-center text-blue-500">
+                    <span class="material-symbols-outlined text-lg">person</span>
+                </div>
+                <div class="flex-1">
+                    <p class="font-medium text-sm">Motion at Front Porch</p>
+                    <p class="text-xs text-slate-500">2 minutes ago</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-3 bg-white dark:bg-surface-dark p-3 rounded-xl">
+                <div class="w-10 h-10 rounded-full bg-green-100 dark:bg-green-500/20 flex items-center justify-center text-green-500">
+                    <span class="material-symbols-outlined text-lg">lock</span>
+                </div>
+                <div class="flex-1">
+                    <p class="font-medium text-sm">Front door locked</p>
+                    <p class="text-xs text-slate-500">15 minutes ago</p>
+                </div>
+            </div>
+        </div>
+    </section>
+</div>
+
+<!-- Bottom Navigation -->
+<nav class="fixed bottom-0 left-0 right-0 bg-white dark:bg-surface-dark border-t border-gray-200 dark:border-white/5 px-6 py-2 max-w-md mx-auto">
+    <div class="flex justify-between items-center">
+        <a href="index.html" class="flex flex-col items-center gap-1 text-slate-500">
+            <span class="material-symbols-outlined">dashboard</span>
+            <span class="text-xs">Home</span>
+        </a>
+        <a href="automation.html" class="flex flex-col items-center gap-1 text-slate-500">
+            <span class="material-symbols-outlined">smart_toy</span>
+            <span class="text-xs">Automation</span>
+        </a>
+        <a href="voice.html" class="flex flex-col items-center gap-1">
+            <div class="w-12 h-12 -mt-6 bg-primary rounded-full flex items-center justify-center text-white shadow-lg">
+                <span class="material-symbols-outlined">mic</span>
+            </div>
+        </a>
+        <a href="energy.html" class="flex flex-col items-center gap-1 text-slate-500">
+            <span class="material-symbols-outlined">bolt</span>
+            <span class="text-xs">Energy</span>
+        </a>
+        <a href="settings.html" class="flex flex-col items-center gap-1 text-slate-500">
+            <span class="material-symbols-outlined">settings</span>
+            <span class="text-xs">Settings</span>
+        </a>
+    </div>
+</nav>
+</body></html>
+
+

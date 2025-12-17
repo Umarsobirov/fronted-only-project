@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport"/>
+<title>Automation &amp; Scenes</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script>
+    tailwind.config = {
+        darkMode: "class",
+        theme: {
+            extend: {
+                colors: {
+                    "primary": "#137fec",
+                    "background-light": "#f6f7f8",
+                    "background-dark": "#101922",
+                    "surface-dark": "#233648",
+                },
+                fontFamily: {
+                    "display": ["Inter", "sans-serif"]
+                },
+            },
+        },
+    }
+</script>
+<style>
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .transition-all { transition: all 0.25s ease; }
+    @keyframes pulse-glow { 0%, 100% { box-shadow: 0 0 0 0 rgba(19, 127, 236, 0.4); } 50% { box-shadow: 0 0 20px 5px rgba(19, 127, 236, 0.2); } }
+    .active-glow { animation: pulse-glow 2s infinite; }
+    @keyframes slide-up { from { transform: translateY(100%); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+    .slide-up { animation: slide-up 0.3s ease; }
+    @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+    .fade-in { animation: fade-in 0.2s ease; }
+    .glass { background: rgba(35, 54, 72, 0.8); backdrop-filter: blur(10px); }
+</style>
+</head>
+<body class="bg-background-light dark:bg-background-dark font-display text-slate-900 dark:text-white antialiased">
+<div class="min-h-screen max-w-md mx-auto pb-20">
+    <!-- Header -->
+    <header class="p-4 flex items-center justify-between">
+        <h1 class="text-xl font-bold">Automation</h1>
+        <button id="addAutomationBtn" class="w-10 h-10 bg-primary rounded-full flex items-center justify-center text-white shadow-lg hover:bg-primary/90 transition-all">
+            <span class="material-symbols-outlined">add</span>
+        </button>
+    </header>
+
+    <!-- AI Suggestion Banner -->
+    <div id="aiSuggestion" class="px-4 mb-4">
+        <div class="bg-gradient-to-r from-purple-500 to-indigo-600 rounded-2xl p-4 text-white relative overflow-hidden">
+            <div class="absolute -right-4 -top-4 w-20 h-20 bg-white/10 rounded-full blur-xl"></div>
+            <div class="flex items-center gap-3 mb-2">
+                <span class="material-symbols-outlined">auto_awesome</span>
+                <span class="font-bold">AI Suggestion</span>
+            </div>
+            <p class="text-sm text-purple-100 mb-3">Based on your patterns, create a "Work from Home" scene?</p>
+            <div class="flex gap-2">
+                <button onclick="acceptAISuggestion()" class="px-4 py-1.5 bg-white text-purple-600 rounded-lg text-sm font-bold">Create</button>
+                <button onclick="dismissAISuggestion()" class="px-4 py-1.5 bg-white/20 text-white rounded-lg text-sm font-medium">Dismiss</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Scenes -->
+    <section class="px-4 mb-6">
+        <h2 class="text-lg font-bold mb-3">Quick Scenes</h2>
+        <div id="scenesContainer" class="flex gap-3 overflow-x-auto no-scrollbar">
+            <button data-scene="morning" class="scene-card flex flex-col items-center p-4 rounded-2xl bg-gradient-to-br from-orange-100 to-amber-50 dark:from-orange-500/20 dark:to-amber-500/10 shrink-0 w-24 transition-all hover:scale-105" onclick="openSceneEditor('morning')">
+                <div class="w-10 h-10 rounded-full bg-white/80 dark:bg-orange-500/30 flex items-center justify-center mb-2">
+                    <span class="material-symbols-outlined text-orange-600 dark:text-orange-300">wb_sunny</span>
+                </div>
+                <span class="font-semibold text-sm">Morning</span>
+                <span id="morningCount" class="text-xs text-orange-700/70 dark:text-orange-200/70">7 Actions</span>
+            </button>
+            <button data-scene="night" class="scene-card flex flex-col items-center p-4 rounded-2xl bg-gradient-to-br from-indigo-100 to-violet-50 dark:from-indigo-500/20 dark:to-violet-500/10 shrink-0 w-24 transition-all hover:scale-105" onclick="openSceneEditor('night')">
+                <div class="w-10 h-10 rounded-full bg-white/80 dark:bg-indigo-500/30 flex items-center justify-center mb-2">
+                    <span class="material-symbols-outlined text-indigo-600 dark:text-indigo-300">bedtime</span>
+                </div>
+                <span class="font-semibold text-sm">Night</span>
+                <span id="nightCount" class="text-xs text-indigo-700/70 dark:text-indigo-200/70">12 Actions</span>
+            </button>
+            <button data-scene="arrive" class="scene-card flex flex-col items-center p-4 rounded-2xl bg-gradient-to-br from-emerald-100 to-teal-50 dark:from-emerald-500/20 dark:to-teal-500/10 shrink-0 w-24 transition-all hover:scale-105" onclick="openSceneEditor('arrive')">
+                <div class="w-10 h-10 rounded-full bg-white/80 dark:bg-emerald-500/30 flex items-center justify-center mb-2">
+                    <span class="material-symbols-outlined text-emerald-600 dark:text-emerald-300">door_front</span>
+                </div>
+                <span class="font-semibold text-sm">Arrive</span>
+                <span id="arriveCount" class="text-xs text-emerald-700/70 dark:text-emerald-200/70">5 Actions</span>
+            </button>
+            <button data-scene="movie" class="scene-card flex flex-col items-center p-4 rounded-2xl bg-gradient-to-br from-pink-100 to-rose-50 dark:from-pink-500/20 dark:to-rose-500/10 shrink-0 w-24 transition-all hover:scale-105" onclick="openSceneEditor('movie')">
+                <div class="w-10 h-10 rounded-full bg-white/80 dark:bg-pink-500/30 flex items-center justify-center mb-2">
+                    <span class="material-symbols-outlined text-pink-600 dark:text-pink-300">movie</span>
+                </div>
+                <span class="font-semibold text-sm">Movie</span>
+                <span id="movieCount" class="text-xs text-pink-700/70 dark:text-pink-200/70">4 Actions</span>
+            </button>
+        </div>
+    </section>
+
+    <!-- Automations List -->
+    <section class="px-4">
+        <div class="flex items-center justify-between mb-3">
+            <h2 class="text-lg font-bold">Your Automations</h2>
+            <span id="automationCount" class="text-sm text-slate-500">4 active</span>
+        </div>
+        <div id="automationsList" class="space-y-3">
+            <!-- Automations will be rendered here -->
+        </div>
+    </section>
+
+    <!-- Suggested Automations -->
+    <section class="px-4 mt-6">
+        <h2 class="text-lg font-bold mb-3">Suggested for You</h2>
+        <div id="suggestedAutomations" class="space-y-3">
+            <!-- Suggested automations will be rendered here -->
+        </div>
+    </section>
+</div>
+
+<!-- Create Automation Wizard Modal -->
+<div id="wizardModal" class="hidden fixed inset-0 z-50">
+    <div class="absolute inset-0 bg-black/70" onclick="closeWizard()"></div>
+    <div class="absolute bottom-0 left-0 right-0 max-w-md mx-auto bg-white dark:bg-surface-dark rounded-t-3xl slide-up max-h-[85vh] overflow-hidden">
+        <div class="p-4 border-b border-gray-100 dark:border-white/5 flex justify-between items-center">
+            <h3 class="font-bold text-lg">Create Automation</h3>
+            <button onclick="closeWizard()" class="text-slate-500"><span class="material-symbols-outlined">close</span></button>
+        </div>
+        
+        <!-- Step Indicators -->
+        <div class="flex justify-center gap-2 p-4">
+            <div id="step1Dot" class="w-2 h-2 rounded-full bg-primary"></div>
+            <div id="step2Dot" class="w-2 h-2 rounded-full bg-gray-300 dark:bg-gray-600"></div>
+            <div id="step3Dot" class="w-2 h-2 rounded-full bg-gray-300 dark:bg-gray-600"></div>
+            <div id="step4Dot" class="w-2 h-2 rounded-full bg-gray-300 dark:bg-gray-600"></div>
+        </div>
+
+        <!-- Step 1: Trigger -->
+        <div id="step1" class="p-4 overflow-y-auto max-h-[60vh]">
+            <h4 class="font-semibold mb-4">Choose Trigger</h4>
+            <div class="grid grid-cols-2 gap-3">
+                <button onclick="selectTrigger('time')" class="trigger-btn p-4 rounded-xl border-2 border-gray-200 dark:border-white/10 text-left hover:border-primary transition-all">
+                    <span class="material-symbols-outlined text-primary mb-2">schedule</span>
+                    <p class="font-medium">Time</p>
+                    <p class="text-xs text-slate-500">At specific time</p>
+                </button>
+                <button onclick="selectTrigger('location')" class="trigger-btn p-4 rounded-xl border-2 border-gray-200 dark:border-white/10 text-left hover:border-primary transition-all">
+                    <span class="material-symbols-outlined text-primary mb-2">location_on</span>
+                    <p class="font-medium">Location</p>
+                    <p class="text-xs text-slate-500">Enter/exit area</p>
+                </button>
+                <button onclick="selectTrigger('motion')" class="trigger-btn p-4 rounded-xl border-2 border-gray-200 dark:border-white/10 text-left hover:border-primary transition-all">
+                    <span class="material-symbols-outlined text-primary mb-2">sensors</span>
+                    <p class="font-medium">Motion</p>
+                    <p class="text-xs text-slate-500">Detected movement</p>
+                </button>
+                <button onclick="selectTrigger('device')" class="trigger-btn p-4 rounded-xl border-2 border-gray-200 dark:border-white/10 text-left hover:border-primary transition-all">
+                    <span class="material-symbols-outlined text-primary mb-2">devices</span>
+                    <p class="font-medium">Device State</p>
+                    <p class="text-xs text-slate-500">When device changes</p>
+                </button>
+                <button onclick="selectTrigger('weather')" class="trigger-btn p-4 rounded-xl border-2 border-gray-200 dark:border-white/10 text-left hover:border-primary transition-all">
+                    <span class="material-symbols-outlined text-primary mb-2">cloud</span>
+                    <p class="font-medium">Weather</p>
+                    <p class="text-xs text-slate-500">Based on weather</p>
+                </button>
+                <button onclick="selectTrigger('energy')" class="trigger-btn p-4 rounded-xl border-2 border-gray-200 dark:border-white/10 text-left hover:border-primary transition-all">
+                    <span class="material-symbols-outlined text-primary mb-2">bolt</span>
+                    <p class="font-medium">Energy</p>
+                    <p class="text-xs text-slate-500">Usage threshold</p>
+                </button>
+            </div>
+        </div>
+
+        <!-- Step 2: Conditions -->
+        <div id="step2" class="hidden p-4 overflow-y-auto max-h-[60vh]">
+            <h4 class="font-semibold mb-4">Add Conditions (Optional)</h4>
+            <div class="space-y-3">
+                <label class="flex items-center justify-between p-4 bg-gray-50 dark:bg-[#111a22] rounded-xl">
+                    <div class="flex items-center gap-3">
+                        <span class="material-symbols-outlined text-slate-500">dark_mode</span>
+                        <span>Only at night</span>
+                    </div>
+                    <input type="checkbox" id="condNight" class="w-5 h-5 rounded text-primary"/>
+                </label>
+                <label class="flex items-center justify-between p-4 bg-gray-50 dark:bg-[#111a22] rounded-xl">
+                    <div class="flex items-center gap-3">
+                        <span class="material-symbols-outlined text-slate-500">home</span>
+                        <span>Only when home</span>
+                    </div>
+                    <input type="checkbox" id="condHome" class="w-5 h-5 rounded text-primary"/>
+                </label>
+                <label class="flex items-center justify-between p-4 bg-gray-50 dark:bg-[#111a22] rounded-xl">
+                    <div class="flex items-center gap-3">
+                        <span class="material-symbols-outlined text-slate-500">work</span>
+                        <span>Only on weekdays</span>
+                    </div>
+                    <input type="checkbox" id="condWeekdays" class="w-5 h-5 rounded text-primary"/>
+                </label>
+            </div>
+            <div class="flex gap-3 mt-6">
+                <button onclick="prevStep()" class="flex-1 py-3 border border-gray-200 dark:border-white/10 rounded-xl font-medium">Back</button>
+                <button onclick="nextStep()" class="flex-1 py-3 bg-primary text-white rounded-xl font-medium">Next</button>
+            </div>
+        </div>
+
+        <!-- Step 3: Actions -->
+        <div id="step3" class="hidden p-4 overflow-y-auto max-h-[60vh]">
+            <h4 class="font-semibold mb-4">Choose Actions</h4>
+            <div class="space-y-3">
+                <label class="flex items-center justify-between p-4 bg-gray-50 dark:bg-[#111a22] rounded-xl">
+                    <div class="flex items-center gap-3">
+                        <span class="material-symbols-outlined text-orange-500">lightbulb</span>
+                        <span>Turn lights ON/OFF</span>
+                    </div>
+                    <input type="checkbox" id="actLights" class="w-5 h-5 rounded text-primary"/>
+                </label>
+                <label class="flex items-center justify-between p-4 bg-gray-50 dark:bg-[#111a22] rounded-xl">
+                    <div class="flex items-center gap-3">
+                        <span class="material-symbols-outlined text-blue-500">thermostat</span>
+                        <span>Adjust temperature</span>
+                    </div>
+                    <input type="checkbox" id="actTemp" class="w-5 h-5 rounded text-primary"/>
+                </label>
+                <label class="flex items-center justify-between p-4 bg-gray-50 dark:bg-[#111a22] rounded-xl">
+                    <div class="flex items-center gap-3">
+                        <span class="material-symbols-outlined text-green-500">lock</span>
+                        <span>Lock/unlock doors</span>
+                    </div>
+                    <input type="checkbox" id="actDoor" class="w-5 h-5 rounded text-primary"/>
+                </label>
+                <label class="flex items-center justify-between p-4 bg-gray-50 dark:bg-[#111a22] rounded-xl">
+                    <div class="flex items-center gap-3">
+                        <span class="material-symbols-outlined text-purple-500">music_note</span>
+                        <span>Play music</span>
+                    </div>
+                    <input type="checkbox" id="actMusic" class="w-5 h-5 rounded text-primary"/>
+                </label>
+                <label class="flex items-center justify-between p-4 bg-gray-50 dark:bg-[#111a22] rounded-xl">
+                    <div class="flex items-center gap-3">
+                        <span class="material-symbols-outlined text-red-500">notifications</span>
+                        <span>Send notification</span>
+                    </div>
+                    <input type="checkbox" id="actNotify" class="w-5 h-5 rounded text-primary"/>
+                </label>
+            </div>
+            <div class="flex gap-3 mt-6">
+                <button onclick="prevStep()" class="flex-1 py-3 border border-gray-200 dark:border-white/10 rounded-xl font-medium">Back</button>
+                <button onclick="nextStep()" class="flex-1 py-3 bg-primary text-white rounded-xl font-medium">Next</button>
+            </div>
+        </div>
+
+        <!-- Step 4: Review -->
+        <div id="step4" class="hidden p-4 overflow-y-auto max-h-[60vh]">
+            <h4 class="font-semibold mb-4">Review & Save</h4>
+            <div class="mb-4">
+                <label class="block text-sm font-medium mb-2">Automation Name</label>
+                <input type="text" id="automationName" placeholder="My Automation" class="w-full px-4 py-3 rounded-xl bg-gray-50 dark:bg-[#111a22] border border-gray-200 dark:border-white/10"/>
+            </div>
+            <div id="reviewSummary" class="bg-gray-50 dark:bg-[#111a22] rounded-xl p-4 mb-4">
+                <!-- Summary will be rendered here -->
+            </div>
+            <div class="flex gap-3 mt-6">
+                <button onclick="prevStep()" class="flex-1 py-3 border border-gray-200 dark:border-white/10 rounded-xl font-medium">Back</button>
+                <button onclick="saveAutomation()" class="flex-1 py-3 bg-primary text-white rounded-xl font-medium">Save</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Scene Editor Modal -->
+<div id="sceneModal" class="hidden fixed inset-0 z-50">
+    <div class="absolute inset-0 bg-black/70" onclick="closeSceneEditor()"></div>
+    <div class="absolute bottom-0 left-0 right-0 max-w-md mx-auto bg-white dark:bg-surface-dark rounded-t-3xl slide-up max-h-[80vh] overflow-hidden">
+        <div class="p-4 border-b border-gray-100 dark:border-white/5 flex justify-between items-center">
+            <h3 id="sceneTitle" class="font-bold text-lg">Morning Scene</h3>
+            <button onclick="closeSceneEditor()" class="text-slate-500"><span class="material-symbols-outlined">close</span></button>
+        </div>
+        <div id="sceneActions" class="p-4 overflow-y-auto max-h-[60vh]">
+            <!-- Scene actions will be rendered here -->
+        </div>
+        <div class="p-4 border-t border-gray-100 dark:border-white/5 flex gap-3">
+            <button onclick="runScene()" class="flex-1 py-3 bg-primary text-white rounded-xl font-medium flex items-center justify-center gap-2">
+                <span class="material-symbols-outlined">play_arrow</span>
+                Run Now
+            </button>
+            <button onclick="toggleSceneEnabled()" id="sceneToggleBtn" class="px-4 py-3 border border-gray-200 dark:border-white/10 rounded-xl font-medium">
+                <span class="material-symbols-outlined">toggle_on</span>
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Automation Editor Modal -->
+<div id="automationModal" class="hidden fixed inset-0 z-50">
+    <div class="absolute inset-0 bg-black/70" onclick="closeAutomationEditor()"></div>
+    <div class="absolute bottom-0 left-0 right-0 max-w-md mx-auto bg-white dark:bg-surface-dark rounded-t-3xl slide-up max-h-[80vh] overflow-hidden">
+        <div class="p-4 border-b border-gray-100 dark:border-white/5 flex justify-between items-center">
+            <h3 id="automationTitle" class="font-bold text-lg">Edit Automation</h3>
+            <button onclick="closeAutomationEditor()" class="text-slate-500"><span class="material-symbols-outlined">close</span></button>
+        </div>
+        <div id="automationDetails" class="p-4 overflow-y-auto max-h-[50vh]">
+            <!-- Automation details will be rendered here -->
+        </div>
+        <div class="p-4 border-t border-gray-100 dark:border-white/5 space-y-3">
+            <button onclick="runAutomation()" class="w-full py-3 bg-primary text-white rounded-xl font-medium flex items-center justify-center gap-2">
+                <span class="material-symbols-outlined">play_arrow</span>
+                Run Now
+            </button>
+            <button onclick="deleteAutomation()" class="w-full py-3 bg-red-50 dark:bg-red-500/10 text-red-500 rounded-xl font-medium flex items-center justify-center gap-2">
+                <span class="material-symbols-outlined">delete</span>
+                Delete Automation
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Toast Notification -->
+<div id="toast" class="hidden fixed bottom-24 left-4 right-4 max-w-md mx-auto bg-surface-dark text-white px-4 py-3 rounded-xl shadow-lg flex items-center gap-3 z-50 fade-in">
+    <span id="toastIcon" class="material-symbols-outlined text-green-400">check_circle</span>
+    <span id="toastText">Action completed</span>
+</div>
+
+<!-- Bottom Navigation -->
+<nav class="fixed bottom-0 left-0 right-0 bg-white dark:bg-surface-dark border-t border-gray-200 dark:border-white/5 px-6 py-2 max-w-md mx-auto">
+    <div class="flex justify-between items-center">
+        <a href="index.html" class="flex flex-col items-center gap-1 text-slate-500">
+            <span class="material-symbols-outlined">dashboard</span>
+            <span class="text-xs">Home</span>
+        </a>
+        <a href="automation.html" class="flex flex-col items-center gap-1 text-primary">
+            <span class="material-symbols-outlined">smart_toy</span>
+            <span class="text-xs font-medium">Automation</span>
+        </a>
+        <a href="voice.html" class="flex flex-col items-center gap-1">
+            <div class="w-12 h-12 -mt-6 bg-primary rounded-full flex items-center justify-center text-white shadow-lg">
+                <span class="material-symbols-outlined">mic</span>
+            </div>
+        </a>
+        <a href="energy.html" class="flex flex-col items-center gap-1 text-slate-500">
+            <span class="material-symbols-outlined">bolt</span>
+            <span class="text-xs">Energy</span>
+        </a>
+        <a href="settings.html" class="flex flex-col items-center gap-1 text-slate-500">
+            <span class="material-symbols-outlined">settings</span>
+            <span class="text-xs">Settings</span>
+        </a>
+    </div>
+</nav>
+
+<script>
+// ============ STATE ============
+const state = {
+    scenes: {
+        morning: {
+            name: 'Morning',
+            enabled: true,
+            icon: 'wb_sunny',
+            color: 'orange',
+            actions: [
+                { icon: 'lightbulb', text: 'Lights ON (gradually)', enabled: true },
+                { icon: 'thermostat', text: 'Thermostat → 72°F', enabled: true },
+                { icon: 'curtains', text: 'Curtains OPEN', enabled: true },
+                { icon: 'music_note', text: 'Morning playlist', enabled: true },
+                { icon: 'dark_mode', text: 'Disable night mode', enabled: true },
+                { icon: 'lock_open', text: 'Unlock door', enabled: true },
+                { icon: 'cloud', text: 'Show weather', enabled: true }
+            ]
+        },
+        night: {
+            name: 'Night',
+            enabled: true,
+            icon: 'bedtime',
+            color: 'indigo',
+            actions: [
+                { icon: 'lightbulb', text: 'All lights OFF except hallway', enabled: true },
+                { icon: 'lock', text: 'Doors LOCKED', enabled: true },
+                { icon: 'thermostat', text: 'Thermostat → 68°F', enabled: true },
+                { icon: 'sensors', text: 'Enable motion sensors', enabled: true },
+                { icon: 'videocam', text: 'Enable security cameras', enabled: true },
+                { icon: 'do_not_disturb_on', text: 'Enable Do Not Disturb', enabled: true },
+                { icon: 'verified_user', text: 'Auto-lock check', enabled: true },
+                { icon: 'eco', text: 'Energy eco mode', enabled: true },
+                { icon: 'blinds_closed', text: 'Close blinds', enabled: true },
+                { icon: 'volume_off', text: 'Mute speakers', enabled: true },
+                { icon: 'smartphone', text: 'Phone silent mode', enabled: true },
+                { icon: 'check_circle', text: 'Goodnight notification', enabled: true }
+            ]
+        },
+        arrive: {
+            name: 'Arrive Home',
+            enabled: true,
+            icon: 'door_front',
+            color: 'emerald',
+            actions: [
+                { icon: 'lightbulb', text: 'Lights ON', enabled: true },
+                { icon: 'ac_unit', text: 'AC ON', enabled: true },
+                { icon: 'lock_open', text: 'Door UNLOCK', enabled: true },
+                { icon: 'shield', text: 'Disable alarm', enabled: true },
+                { icon: 'waving_hand', text: 'Welcome notification', enabled: true }
+            ]
+        },
+        movie: {
+            name: 'Movie Night',
+            enabled: true,
+            icon: 'movie',
+            color: 'pink',
+            actions: [
+                { icon: 'lightbulb', text: 'Lights DIM to 15%', enabled: true },
+                { icon: 'tv', text: 'TV ON', enabled: true },
+                { icon: 'blinds_closed', text: 'Curtains CLOSE', enabled: true },
+                { icon: 'phone_disabled', text: 'Phone silent', enabled: true }
+            ]
+        }
+    },
+    automations: [
+        { id: 1, name: 'Sunrise Wake Up', trigger: 'time', time: '7:00 AM', days: 'Weekdays', enabled: true, icon: 'schedule', color: 'blue', nextRun: 'Tomorrow 7:00 AM' },
+        { id: 2, name: 'Leave Home', trigger: 'location', condition: 'When I leave', enabled: true, icon: 'location_on', color: 'purple', actions: ['Lights OFF', 'Lock door', 'Eco mode'] },
+        { id: 3, name: 'Hallway Motion', trigger: 'motion', condition: 'Night only', enabled: false, icon: 'sensors', color: 'gray' },
+        { id: 4, name: 'Auto Lock', trigger: 'time', time: '10:00 PM', days: 'Everyday', enabled: true, icon: 'shield_lock', color: 'green' }
+    ],
+    suggestedAutomations: [
+        { id: 'sugg-1', name: 'Coffee Ready', trigger: 'time', time: '6:30 AM', days: 'Weekdays', icon: 'coffee', color: 'amber', description: 'Start coffee maker before wake up' },
+        { id: 'sugg-2', name: 'Evening Wind Down', trigger: 'time', time: '9:00 PM', days: 'Everyday', icon: 'nightlight', color: 'purple', description: 'Dim lights and prepare for bed' },
+        { id: 'sugg-3', name: 'Guest Arrives', trigger: 'location', condition: 'When guests arrive', icon: 'people', color: 'emerald', description: 'Welcome mode when guests detected' },
+        { id: 'sugg-4', name: 'Security Alert', trigger: 'motion', condition: 'Backyard after dark', icon: 'security', color: 'red', description: 'Alert when motion detected outside' }
+    ],
+    wizard: {
+        step: 1,
+        trigger: null,
+        conditions: [],
+        actions: []
+    },
+    currentScene: null,
+    currentAutomation: null
+};
+
+// Load from localStorage
+function loadState() {
+    const saved = localStorage.getItem('automationState');
+    if (saved) Object.assign(state, JSON.parse(saved));
+    renderAutomations();
+    updateSceneCounts();
+}
+
+function saveState() {
+    localStorage.setItem('automationState', JSON.stringify(state));
+}
+
+// ============ TOAST ============
+function showToast(text, icon = 'check_circle', color = 'text-green-400') {
+    const toast = document.getElementById('toast');
+    document.getElementById('toastText').textContent = text;
+    document.getElementById('toastIcon').textContent = icon;
+    document.getElementById('toastIcon').className = `material-symbols-outlined ${color}`;
+    toast.classList.remove('hidden');
+    setTimeout(() => toast.classList.add('hidden'), 3000);
+}
+
+// ============ AI SUGGESTION ============
+function acceptAISuggestion() {
+    state.automations.push({
+        id: Date.now(),
+        name: 'Work from Home',
+        trigger: 'time',
+        time: '9:00 AM',
+        days: 'Weekdays',
+        enabled: true,
+        icon: 'home_work',
+        color: 'blue'
+    });
+    document.getElementById('aiSuggestion').classList.add('hidden');
+    renderAutomations();
+    showToast('Work from Home automation created!');
+    saveState();
+}
+
+function dismissAISuggestion() {
+    document.getElementById('aiSuggestion').classList.add('hidden');
+}
+
+// ============ WIZARD ============
+document.getElementById('addAutomationBtn').addEventListener('click', () => {
+    state.wizard = { step: 1, trigger: null, conditions: [], actions: [] };
+    updateWizardUI();
+    document.getElementById('wizardModal').classList.remove('hidden');
+});
+
+function closeWizard() {
+    document.getElementById('wizardModal').classList.add('hidden');
+}
+
+function updateWizardUI() {
+    const { step } = state.wizard;
+    ['step1', 'step2', 'step3', 'step4'].forEach((id, i) => {
+        document.getElementById(id).classList.toggle('hidden', i + 1 !== step);
+        document.getElementById(id + 'Dot').className = `w-2 h-2 rounded-full ${i + 1 <= step ? 'bg-primary' : 'bg-gray-300 dark:bg-gray-600'}`;
+    });
+}
+
+function selectTrigger(trigger) {
+    state.wizard.trigger = trigger;
+    document.querySelectorAll('.trigger-btn').forEach(btn => {
+        btn.classList.toggle('border-primary', btn.textContent.toLowerCase().includes(trigger));
+        btn.classList.toggle('bg-primary/5', btn.textContent.toLowerCase().includes(trigger));
+    });
+    setTimeout(() => nextStep(), 300);
+}
+
+function nextStep() {
+    if (state.wizard.step < 4) {
+        state.wizard.step++;
+        if (state.wizard.step === 4) renderReviewSummary();
+        updateWizardUI();
+    }
+}
+
+function prevStep() {
+    if (state.wizard.step > 1) {
+        state.wizard.step--;
+        updateWizardUI();
+    }
+}
+
+function renderReviewSummary() {
+    const triggers = { time: 'Time-based', location: 'Location-based', motion: 'Motion sensor', device: 'Device state', weather: 'Weather', energy: 'Energy usage' };
+    const conditions = [];
+    if (document.getElementById('condNight')?.checked) conditions.push('Only at night');
+    if (document.getElementById('condHome')?.checked) conditions.push('Only when home');
+    if (document.getElementById('condWeekdays')?.checked) conditions.push('Only on weekdays');
+    
+    const actions = [];
+    if (document.getElementById('actLights')?.checked) actions.push('Control lights');
+    if (document.getElementById('actTemp')?.checked) actions.push('Adjust temperature');
+    if (document.getElementById('actDoor')?.checked) actions.push('Lock/unlock doors');
+    if (document.getElementById('actMusic')?.checked) actions.push('Play music');
+    if (document.getElementById('actNotify')?.checked) actions.push('Send notification');
+
+    document.getElementById('reviewSummary').innerHTML = `
+        <div class="space-y-3">
+            <div><span class="text-slate-500">Trigger:</span> <span class="font-medium">${triggers[state.wizard.trigger] || 'Not set'}</span></div>
+            <div><span class="text-slate-500">Conditions:</span> <span class="font-medium">${conditions.length ? conditions.join(', ') : 'None'}</span></div>
+            <div><span class="text-slate-500">Actions:</span> <span class="font-medium">${actions.length ? actions.join(', ') : 'None'}</span></div>
+        </div>
+    `;
+}
+
+function saveAutomation() {
+    const name = document.getElementById('automationName').value || 'New Automation';
+    state.automations.push({
+        id: Date.now(),
+        name,
+        trigger: state.wizard.trigger,
+        enabled: true,
+        icon: 'auto_awesome',
+        color: 'primary'
+    });
+    closeWizard();
+    renderAutomations();
+    showToast(`"${name}" automation created!`);
+    saveState();
+}
+
+// ============ AUTOMATIONS LIST ============
+function renderAutomations() {
+    const list = document.getElementById('automationsList');
+    const activeCount = state.automations.filter(a => a.enabled).length;
+    document.getElementById('automationCount').textContent = `${activeCount} active`;
+
+    list.innerHTML = state.automations.map(a => `
+        <div class="automation-card bg-white dark:bg-surface-dark p-4 rounded-2xl flex items-center justify-between transition-all ${!a.enabled ? 'opacity-50' : ''} ${a.enabled ? 'active-glow' : ''}" onclick="openAutomationEditor(${a.id})">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-full bg-${a.color}-50 dark:bg-${a.color}-500/20 flex items-center justify-center text-${a.color}-600 dark:text-${a.color}-400">
+                    <span class="material-symbols-outlined">${a.icon}</span>
+                </div>
+                <div>
+                    <h3 class="font-semibold">${a.name}</h3>
+                    <p class="text-sm text-slate-500">${a.time ? `${a.days} • ${a.time}` : a.condition || 'Custom trigger'}</p>
+                    ${a.nextRun ? `<p class="text-xs text-primary mt-1">Next: ${a.nextRun}</p>` : ''}
+                </div>
+            </div>
+            <label class="relative inline-flex items-center cursor-pointer" onclick="event.stopPropagation()">
+                <input type="checkbox" ${a.enabled ? 'checked' : ''} class="sr-only peer" onchange="toggleAutomation(${a.id})"/>
+                <div class="w-11 h-6 bg-gray-200 rounded-full peer dark:bg-gray-700 peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary"></div>
+            </label>
+        </div>
+    `).join('');
+}
+
+function renderSuggestedAutomations() {
+    const list = document.getElementById('suggestedAutomations');
+
+    list.innerHTML = state.suggestedAutomations.map(a => `
+        <div class="suggested-card bg-gradient-to-r from-${a.color}-50 to-${a.color}-100 dark:from-${a.color}-500/10 dark:to-${a.color}-500/5 p-4 rounded-2xl border border-${a.color}-200 dark:border-${a.color}-500/20">
+            <div class="flex items-center justify-between mb-2">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-full bg-${a.color}-500/20 flex items-center justify-center text-${a.color}-600 dark:text-${a.color}-400">
+                        <span class="material-symbols-outlined">${a.icon}</span>
+                    </div>
+                    <div>
+                        <h3 class="font-semibold">${a.name}</h3>
+                        <p class="text-xs text-slate-500">${a.time ? `${a.days} • ${a.time}` : a.condition}</p>
+                    </div>
+                </div>
+                <button onclick="addSuggestedAutomation('${a.id}')" class="px-3 py-1 bg-${a.color}-500 text-white text-xs font-medium rounded-full hover:bg-${a.color}-600 transition-all">
+                    Add
+                </button>
+            </div>
+            <p class="text-sm text-slate-600 dark:text-slate-400">${a.description}</p>
+        </div>
+    `).join('');
+}
+
+function addSuggestedAutomation(suggestionId) {
+    const suggestion = state.suggestedAutomations.find(s => s.id === suggestionId);
+    if (suggestion) {
+        const newAutomation = {
+            id: Date.now(),
+            name: suggestion.name,
+            trigger: suggestion.trigger,
+            time: suggestion.time,
+            days: suggestion.days,
+            condition: suggestion.condition,
+            enabled: true,
+            icon: suggestion.icon,
+            color: suggestion.color
+        };
+        state.automations.push(newAutomation);
+        renderAutomations();
+        updateSceneCounts();
+
+        // Remove from suggestions or mark as added
+        state.suggestedAutomations = state.suggestedAutomations.filter(s => s.id !== suggestionId);
+        renderSuggestedAutomations();
+
+        showToast(`${suggestion.name} automation added!`);
+        saveState();
+    }
+}
+
+function toggleAutomation(id) {
+    const automation = state.automations.find(a => a.id === id);
+    if (automation) {
+        automation.enabled = !automation.enabled;
+        renderAutomations();
+        showToast(`${automation.name} ${automation.enabled ? 'enabled' : 'disabled'}`);
+        saveState();
+    }
+}
+
+// ============ AUTOMATION EDITOR ============
+function openAutomationEditor(id) {
+    state.currentAutomation = state.automations.find(a => a.id === id);
+    if (!state.currentAutomation) return;
+
+    document.getElementById('automationTitle').textContent = state.currentAutomation.name;
+    document.getElementById('automationDetails').innerHTML = `
+        <div class="space-y-4">
+            <div class="p-4 bg-gray-50 dark:bg-[#111a22] rounded-xl">
+                <p class="text-sm text-slate-500 mb-1">Trigger</p>
+                <p class="font-medium">${state.currentAutomation.time ? `${state.currentAutomation.days} at ${state.currentAutomation.time}` : state.currentAutomation.condition}</p>
+            </div>
+            ${state.currentAutomation.actions ? `
+                <div>
+                    <p class="text-sm text-slate-500 mb-2">Actions</p>
+                    <div class="space-y-2">
+                        ${state.currentAutomation.actions.map(a => `
+                            <div class="flex items-center gap-2 p-3 bg-gray-50 dark:bg-[#111a22] rounded-lg">
+                                <span class="material-symbols-outlined text-primary text-sm">check_circle</span>
+                                <span class="text-sm">${a}</span>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            ` : ''}
+        </div>
+    `;
+    document.getElementById('automationModal').classList.remove('hidden');
+}
+
+function closeAutomationEditor() {
+    document.getElementById('automationModal').classList.add('hidden');
+}
+
+function runAutomation() {
+    showToast(`Running "${state.currentAutomation.name}"...`, 'play_arrow', 'text-primary');
+    closeAutomationEditor();
+}
+
+function deleteAutomation() {
+    state.automations = state.automations.filter(a => a.id !== state.currentAutomation.id);
+    closeAutomationEditor();
+    renderAutomations();
+    showToast('Automation deleted', 'delete', 'text-red-400');
+    saveState();
+}
+
+// ============ SCENE EDITOR ============
+function openSceneEditor(sceneId) {
+    state.currentScene = sceneId;
+    const scene = state.scenes[sceneId];
+    
+    document.getElementById('sceneTitle').textContent = scene.name + ' Scene';
+    document.getElementById('sceneToggleBtn').innerHTML = `<span class="material-symbols-outlined">${scene.enabled ? 'toggle_on' : 'toggle_off'}</span>`;
+    
+    document.getElementById('sceneActions').innerHTML = scene.actions.map((action, i) => `
+        <label class="flex items-center justify-between p-3 bg-gray-50 dark:bg-[#111a22] rounded-xl mb-2">
+            <div class="flex items-center gap-3">
+                <span class="material-symbols-outlined text-${scene.color}-500">${action.icon}</span>
+                <span class="text-sm">${action.text}</span>
+            </div>
+            <input type="checkbox" ${action.enabled ? 'checked' : ''} class="w-5 h-5 rounded text-primary" onchange="toggleSceneAction('${sceneId}', ${i})"/>
+        </label>
+    `).join('');
+    
+    document.getElementById('sceneModal').classList.remove('hidden');
+}
+
+function closeSceneEditor() {
+    document.getElementById('sceneModal').classList.add('hidden');
+}
+
+function toggleSceneAction(sceneId, actionIndex) {
+    state.scenes[sceneId].actions[actionIndex].enabled = !state.scenes[sceneId].actions[actionIndex].enabled;
+    updateSceneCounts();
+    saveState();
+}
+
+function toggleSceneEnabled() {
+    state.scenes[state.currentScene].enabled = !state.scenes[state.currentScene].enabled;
+    const enabled = state.scenes[state.currentScene].enabled;
+    document.getElementById('sceneToggleBtn').innerHTML = `<span class="material-symbols-outlined">${enabled ? 'toggle_on' : 'toggle_off'}</span>`;
+    showToast(`${state.scenes[state.currentScene].name} scene ${enabled ? 'enabled' : 'disabled'}`);
+    saveState();
+}
+
+function runScene() {
+    showToast(`Running ${state.scenes[state.currentScene].name} scene...`, 'play_arrow', 'text-primary');
+    closeSceneEditor();
+}
+
+function updateSceneCounts() {
+    Object.keys(state.scenes).forEach(id => {
+        const count = state.scenes[id].actions.filter(a => a.enabled).length;
+        const el = document.getElementById(id + 'Count');
+        if (el) el.textContent = `${count} Actions`;
+    });
+}
+
+
+// ============ INIT ============
+function loadState() {
+    const saved = localStorage.getItem('automationState');
+    if (saved) Object.assign(state, JSON.parse(saved));
+    renderAutomations();
+    renderSuggestedAutomations();
+    updateSceneCounts();
+}
+</script>
+</body></html>

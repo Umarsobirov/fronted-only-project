@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport"/>
+<title>Settings</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script>
+    tailwind.config = {
+        darkMode: "class",
+        theme: {
+            extend: {
+                colors: {
+                    "primary": "#137fec",
+                    "background-dark": "#101922",
+                    "surface-dark": "#233648",
+                    "surface-lighter": "#2a4158",
+                },
+                fontFamily: {
+                    "display": ["Inter", "sans-serif"]
+                },
+            },
+        },
+    }
+</script>
+<style>
+    .transition-all { transition: all 0.25s ease; }
+    @keyframes slide-up { from { transform: translateY(100%); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+    .slide-up { animation: slide-up 0.3s ease; }
+    @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+    .fade-in { animation: fade-in 0.2s ease; }
+    @keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+    .shake { animation: shake 0.3s ease; }
+</style>
+</head>
+<body class="bg-background-dark font-display text-white antialiased">
+<div class="min-h-screen max-w-md mx-auto pb-20">
+    <!-- Header -->
+    <header class="p-4">
+        <h1 class="text-xl font-bold">Settings</h1>
+    </header>
+
+    <!-- Profile Card -->
+    <section class="px-4 mb-6">
+        <div id="profileCard" class="bg-surface-dark p-4 rounded-2xl flex items-center gap-4 cursor-pointer hover:bg-surface-lighter transition-all" onclick="openProfileEditor()">
+            <div class="relative">
+                <div id="avatarImage" class="w-16 h-16 rounded-full bg-cover bg-center ring-2 ring-primary/30" style='background-image: url("https://lh3.googleusercontent.com/aida-public/AB6AXuDlSte0HIVM7Cn9-Pj06OEyMW03zOntgVOEow4O9nCjwSLy7mJWglHOkp9rz69cNjlRQpQz-_GSOlTR2u69Mspfa7-nAuUkIdJVdO4LaUSOGdlY_x7dyowlIu8E2k00Xec8CjcxH7wJu0UVaSFRMcSc_gZaEekQs8TA_rvzwCNF8zHkp-ntDhf1jYA_-8mfgAOs8qTurHxVSMzabAtA9bzy3oD69yYJgPKG86S9bT_kie8mUPUZyBlWbbZd-RwjFfF43no-jH2GPvhQ");'></div>
+                <div class="absolute -bottom-1 -right-1 w-6 h-6 bg-primary rounded-full flex items-center justify-center">
+                    <span class="material-symbols-outlined text-white text-sm">edit</span>
+                </div>
+            </div>
+            <div class="flex-1">
+                <h3 id="userName" class="font-bold text-lg">Alex Johnson</h3>
+                <p id="userEmail" class="text-sm text-[#92adc9]">alex.johnson@email.com</p>
+            </div>
+            <span class="material-symbols-outlined text-[#92adc9]">chevron_right</span>
+        </div>
+    </section>
+
+    <!-- General Section -->
+    <section class="px-4 mb-6">
+        <h2 class="text-xs font-semibold text-[#92adc9] uppercase tracking-wider mb-3 px-2">General</h2>
+        <div class="bg-surface-dark rounded-2xl divide-y divide-white/5 overflow-hidden">
+            <!-- Dark Mode -->
+            <div class="flex items-center justify-between p-4" role="switch" aria-checked="true" aria-label="Dark Mode">
+                <div class="flex items-center gap-3">
+                    <span class="material-symbols-outlined text-[#92adc9]">dark_mode</span>
+                    <span class="font-medium">Dark Mode</span>
+                </div>
+                <label class="relative inline-flex items-center cursor-pointer">
+                    <input type="checkbox" id="darkModeToggle" checked class="sr-only peer" onchange="toggleSetting('darkMode')"/>
+                    <div class="w-11 h-6 bg-gray-700 rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary"></div>
+                </label>
+            </div>
+            <!-- Notifications -->
+            <div class="flex items-center justify-between p-4" role="switch" aria-checked="true" aria-label="Notifications">
+                <div class="flex items-center gap-3">
+                    <span class="material-symbols-outlined text-[#92adc9]">notifications</span>
+                    <span class="font-medium">Notifications</span>
+                </div>
+                <label class="relative inline-flex items-center cursor-pointer">
+                    <input type="checkbox" id="notificationsToggle" checked class="sr-only peer" onchange="toggleSetting('notifications')"/>
+                    <div class="w-11 h-6 bg-gray-700 rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary"></div>
+                </label>
+            </div>
+            <!-- Voice Control -->
+            <div class="flex items-center justify-between p-4" role="switch" aria-checked="true" aria-label="Voice Control">
+                <div class="flex items-center gap-3">
+                    <span class="material-symbols-outlined text-[#92adc9]">mic</span>
+                    <span class="font-medium">Voice Control</span>
+                </div>
+                <label class="relative inline-flex items-center cursor-pointer">
+                    <input type="checkbox" id="voiceControlToggle" checked class="sr-only peer" onchange="toggleSetting('voiceControl')"/>
+                    <div class="w-11 h-6 bg-gray-700 rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary"></div>
+                </label>
+            </div>
+        </div>
+    </section>
+
+    <!-- Home Section -->
+    <section class="px-4 mb-6">
+        <h2 class="text-xs font-semibold text-[#92adc9] uppercase tracking-wider mb-3 px-2">Home</h2>
+        <div class="bg-surface-dark rounded-2xl divide-y divide-white/5 overflow-hidden">
+            <!-- Home Settings -->
+            <a href="#" class="flex items-center justify-between p-4 hover:bg-surface-lighter transition-all" onclick="openHomeSettings()">
+                <div class="flex items-center gap-3">
+                    <span class="material-symbols-outlined text-[#92adc9]">home</span>
+                    <span class="font-medium">Home Settings</span>
+                </div>
+                <span class="material-symbols-outlined text-[#92adc9]">chevron_right</span>
+            </a>
+            <!-- Connected Devices -->
+            <a href="#" class="flex items-center justify-between p-4 hover:bg-surface-lighter transition-all" onclick="openConnectedDevices()">
+                <div class="flex items-center gap-3">
+                    <span class="material-symbols-outlined text-[#92adc9]">devices</span>
+                    <span class="font-medium">Connected Devices</span>
+                </div>
+                <div class="flex items-center gap-2">
+                    <span id="deviceCount" class="bg-primary/20 text-primary text-sm font-bold px-2.5 py-0.5 rounded-full">24</span>
+                    <span class="material-symbols-outlined text-[#92adc9]">chevron_right</span>
+                </div>
+            </a>
+            <!-- Family Members -->
+            <a href="#" class="flex items-center justify-between p-4 hover:bg-surface-lighter transition-all" onclick="openFamilyMembers()">
+                <div class="flex items-center gap-3">
+                    <span class="material-symbols-outlined text-[#92adc9]">group</span>
+                    <span class="font-medium">Family Members</span>
+                </div>
+                <div class="flex items-center gap-2">
+                    <span id="familyCount" class="bg-primary/20 text-primary text-sm font-bold px-2.5 py-0.5 rounded-full">4</span>
+                    <span class="material-symbols-outlined text-[#92adc9]">chevron_right</span>
+                </div>
+            </a>
+        </div>
+    </section>
+
+    <!-- Security Section -->
+    <section class="px-4 mb-6">
+        <h2 class="text-xs font-semibold text-[#92adc9] uppercase tracking-wider mb-3 px-2">Security</h2>
+        <div class="bg-surface-dark rounded-2xl divide-y divide-white/5 overflow-hidden">
+            <!-- Change Password -->
+            <a href="#" class="flex items-center justify-between p-4 hover:bg-surface-lighter transition-all" onclick="openChangePassword()">
+                <div class="flex items-center gap-3">
+                    <span class="material-symbols-outlined text-[#92adc9]">lock</span>
+                    <span class="font-medium">Change Password</span>
+                </div>
+                <span class="material-symbols-outlined text-[#92adc9]">chevron_right</span>
+            </a>
+            <!-- Biometric Login -->
+            <div class="flex items-center justify-between p-4" role="switch" aria-checked="true" aria-label="Biometric Login">
+                <div class="flex items-center gap-3">
+                    <span class="material-symbols-outlined text-[#92adc9]">fingerprint</span>
+                    <span class="font-medium">Biometric Login</span>
+                </div>
+                <label class="relative inline-flex items-center cursor-pointer">
+                    <input type="checkbox" id="biometricToggle" checked class="sr-only peer" onchange="toggleSetting('biometric')"/>
+                    <div class="w-11 h-6 bg-gray-700 rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary"></div>
+                </label>
+            </div>
+        </div>
+    </section>
+
+    <!-- Support Section -->
+    <section class="px-4 mb-6">
+        <h2 class="text-xs font-semibold text-[#92adc9] uppercase tracking-wider mb-3 px-2">Support</h2>
+        <div class="bg-surface-dark rounded-2xl divide-y divide-white/5 overflow-hidden">
+            <!-- Help Center -->
+            <a href="#" class="flex items-center justify-between p-4 hover:bg-surface-lighter transition-all" onclick="openHelpCenter()">
+                <div class="flex items-center gap-3">
+                    <span class="material-symbols-outlined text-[#92adc9]">help</span>
+                    <span class="font-medium">Help Center</span>
+                </div>
+                <span class="material-symbols-outlined text-[#92adc9]">chevron_right</span>
+            </a>
+            <!-- About -->
+            <a href="#" class="flex items-center justify-between p-4 hover:bg-surface-lighter transition-all" onclick="openAbout()">
+                <div class="flex items-center gap-3">
+                    <span class="material-symbols-outlined text-[#92adc9]">info</span>
+                    <span class="font-medium">About</span>
+                </div>
+                <span class="material-symbols-outlined text-[#92adc9]">chevron_right</span>
+            </a>
+        </div>
+    </section>
+
+    <!-- Logout Button -->
+    <section class="px-4 mb-6">
+        <button id="logoutBtn" onclick="showLogoutConfirm()" class="w-full flex items-center justify-center gap-2 p-4 bg-gradient-to-r from-red-500/20 to-red-600/10 border border-red-500/30 text-red-400 rounded-2xl font-semibold hover:from-red-500/30 hover:to-red-600/20 transition-all">
+            <span class="material-symbols-outlined">logout</span>
+            Log Out
+        </button>
+    </section>
+
+    <!-- App Version -->
+    <p class="text-center text-sm text-[#92adc9]/50 mb-4">SmartHome v2.4.1</p>
+</div>
+
+<!-- Profile Editor Modal -->
+<div id="profileModal" class="hidden fixed inset-0 z-50">
+    <div class="absolute inset-0 bg-black/70" onclick="closeProfileEditor()"></div>
+    <div class="absolute bottom-0 left-0 right-0 max-w-md mx-auto bg-surface-dark rounded-t-3xl slide-up max-h-[80vh] overflow-hidden">
+        <div class="p-4 border-b border-white/5 flex justify-between items-center">
+            <h3 class="font-bold text-lg">Edit Profile</h3>
+            <button onclick="closeProfileEditor()" class="text-[#92adc9]"><span class="material-symbols-outlined">close</span></button>
+        </div>
+        <div class="p-4 space-y-4">
+            <div class="flex justify-center mb-4">
+                <div class="relative">
+                    <div class="w-24 h-24 rounded-full bg-cover bg-center ring-4 ring-primary/30" style='background-image: url("https://lh3.googleusercontent.com/aida-public/AB6AXuDlSte0HIVM7Cn9-Pj06OEyMW03zOntgVOEow4O9nCjwSLy7mJWglHOkp9rz69cNjlRQpQz-_GSOlTR2u69Mspfa7-nAuUkIdJVdO4LaUSOGdlY_x7dyowlIu8E2k00Xec8CjcxH7wJu0UVaSFRMcSc_gZaEekQs8TA_rvzwCNF8zHkp-ntDhf1jYA_-8mfgAOs8qTurHxVSMzabAtA9bzy3oD69yYJgPKG86S9bT_kie8mUPUZyBlWbbZd-RwjFfF43no-jH2GPvhQ");'></div>
+                    <button class="absolute bottom-0 right-0 w-8 h-8 bg-primary rounded-full flex items-center justify-center">
+                        <span class="material-symbols-outlined text-white text-sm">photo_camera</span>
+                    </button>
+                </div>
+            </div>
+            <div>
+                <label class="block text-sm text-[#92adc9] mb-1">Name</label>
+                <input type="text" id="editName" value="Alex Johnson" class="w-full px-4 py-3 rounded-xl bg-[#111a22] border border-white/10 text-white focus:ring-2 focus:ring-primary focus:border-transparent"/>
+            </div>
+            <div>
+                <label class="block text-sm text-[#92adc9] mb-1">Email</label>
+                <input type="email" id="editEmail" value="alex.johnson@email.com" class="w-full px-4 py-3 rounded-xl bg-[#111a22] border border-white/10 text-white focus:ring-2 focus:ring-primary focus:border-transparent"/>
+            </div>
+            <div>
+                <label class="block text-sm text-[#92adc9] mb-1">Phone</label>
+                <input type="tel" id="editPhone" value="+1 (555) 123-4567" class="w-full px-4 py-3 rounded-xl bg-[#111a22] border border-white/10 text-white focus:ring-2 focus:ring-primary focus:border-transparent"/>
+            </div>
+            <button onclick="saveProfile()" class="w-full py-3 bg-primary text-white rounded-xl font-semibold mt-4">Save Changes</button>
+        </div>
+    </div>
+</div>
+
+<!-- Change Password Modal -->
+<div id="passwordModal" class="hidden fixed inset-0 z-50">
+    <div class="absolute inset-0 bg-black/70" onclick="closeChangePassword()"></div>
+    <div class="absolute bottom-0 left-0 right-0 max-w-md mx-auto bg-surface-dark rounded-t-3xl slide-up max-h-[80vh] overflow-hidden">
+        <div class="p-4 border-b border-white/5 flex justify-between items-center">
+            <h3 class="font-bold text-lg">Change Password</h3>
+            <button onclick="closeChangePassword()" class="text-[#92adc9]"><span class="material-symbols-outlined">close</span></button>
+        </div>
+        <div class="p-4 space-y-4">
+            <div>
+                <label class="block text-sm text-[#92adc9] mb-1">Current Password</label>
+                <input type="password" id="currentPassword" placeholder="••••••••" class="w-full px-4 py-3 rounded-xl bg-[#111a22] border border-white/10 text-white focus:ring-2 focus:ring-primary focus:border-transparent"/>
+            </div>
+            <div>
+                <label class="block text-sm text-[#92adc9] mb-1">New Password</label>
+                <input type="password" id="newPassword" placeholder="••••••••" class="w-full px-4 py-3 rounded-xl bg-[#111a22] border border-white/10 text-white focus:ring-2 focus:ring-primary focus:border-transparent"/>
+            </div>
+            <div>
+                <label class="block text-sm text-[#92adc9] mb-1">Confirm New Password</label>
+                <input type="password" id="confirmPassword" placeholder="••••••••" class="w-full px-4 py-3 rounded-xl bg-[#111a22] border border-white/10 text-white focus:ring-2 focus:ring-primary focus:border-transparent"/>
+            </div>
+            <button onclick="changePassword()" class="w-full py-3 bg-primary text-white rounded-xl font-semibold mt-4">Update Password</button>
+        </div>
+    </div>
+</div>
+
+<!-- Connected Devices Modal -->
+<div id="devicesModal" class="hidden fixed inset-0 z-50">
+    <div class="absolute inset-0 bg-black/70" onclick="closeConnectedDevices()"></div>
+    <div class="absolute bottom-0 left-0 right-0 max-w-md mx-auto bg-surface-dark rounded-t-3xl slide-up max-h-[85vh] overflow-hidden">
+        <div class="p-4 border-b border-white/5 flex justify-between items-center">
+            <h3 class="font-bold text-lg">Connected Devices</h3>
+            <button onclick="closeConnectedDevices()" class="text-[#92adc9]"><span class="material-symbols-outlined">close</span></button>
+        </div>
+        <div id="devicesList" class="p-4 overflow-y-auto max-h-[70vh] space-y-3">
+            <!-- Devices will be rendered here -->
+        </div>
+    </div>
+</div>
+
+<!-- Family Members Modal -->
+<div id="familyModal" class="hidden fixed inset-0 z-50">
+    <div class="absolute inset-0 bg-black/70" onclick="closeFamilyMembers()"></div>
+    <div class="absolute bottom-0 left-0 right-0 max-w-md mx-auto bg-surface-dark rounded-t-3xl slide-up max-h-[80vh] overflow-hidden">
+        <div class="p-4 border-b border-white/5 flex justify-between items-center">
+            <h3 class="font-bold text-lg">Family Members</h3>
+            <button onclick="closeFamilyMembers()" class="text-[#92adc9]"><span class="material-symbols-outlined">close</span></button>
+        </div>
+        <div id="familyList" class="p-4 overflow-y-auto max-h-[60vh] space-y-3">
+            <!-- Family members will be rendered here -->
+        </div>
+        <div class="p-4 border-t border-white/5">
+            <button class="w-full py-3 border-2 border-dashed border-white/20 text-[#92adc9] rounded-xl font-medium flex items-center justify-center gap-2 hover:border-primary hover:text-primary transition-all">
+                <span class="material-symbols-outlined">person_add</span>
+                Invite Family Member
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- About Modal -->
+<div id="aboutModal" class="hidden fixed inset-0 z-50">
+    <div class="absolute inset-0 bg-black/70" onclick="closeAbout()"></div>
+    <div class="absolute bottom-0 left-0 right-0 max-w-md mx-auto bg-surface-dark rounded-t-3xl slide-up overflow-hidden">
+        <div class="p-4 border-b border-white/5 flex justify-between items-center">
+            <h3 class="font-bold text-lg">About</h3>
+            <button onclick="closeAbout()" class="text-[#92adc9]"><span class="material-symbols-outlined">close</span></button>
+        </div>
+        <div class="p-6 text-center">
+            <div class="w-20 h-20 bg-primary rounded-2xl flex items-center justify-center mx-auto mb-4">
+                <span class="material-symbols-outlined text-white text-4xl">home</span>
+            </div>
+            <h4 class="text-xl font-bold mb-1">SmartHome</h4>
+            <p class="text-[#92adc9] mb-4">Version 2.4.1</p>
+            <div class="space-y-2 text-sm text-[#92adc9]">
+                <p>© 2024 SmartHome Inc.</p>
+                <p>All rights reserved.</p>
+            </div>
+            <div class="flex justify-center gap-4 mt-6">
+                <a href="#" class="text-primary hover:underline text-sm">Privacy Policy</a>
+                <a href="#" class="text-primary hover:underline text-sm">Terms of Service</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Logout Confirmation Modal -->
+<div id="logoutModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4">
+    <div class="absolute inset-0 bg-black/70" onclick="closeLogoutConfirm()"></div>
+    <div class="relative bg-surface-dark rounded-2xl p-6 w-full max-w-xs text-center fade-in">
+        <div class="w-16 h-16 bg-red-500/20 rounded-full flex items-center justify-center mx-auto mb-4">
+            <span class="material-symbols-outlined text-red-400 text-3xl">logout</span>
+        </div>
+        <h3 class="text-xl font-bold mb-2">Log Out?</h3>
+        <p class="text-[#92adc9] mb-6">Are you sure you want to log out of your account?</p>
+        <div class="flex gap-3">
+            <button onclick="closeLogoutConfirm()" class="flex-1 py-3 border border-white/10 rounded-xl font-medium hover:bg-white/5 transition-all">Cancel</button>
+            <button onclick="confirmLogout()" class="flex-1 py-3 bg-red-500 text-white rounded-xl font-medium hover:bg-red-600 transition-all">Log Out</button>
+        </div>
+    </div>
+</div>
+
+<!-- Toast Notification -->
+<div id="toast" class="hidden fixed bottom-24 left-4 right-4 max-w-md mx-auto bg-surface-dark text-white px-4 py-3 rounded-xl shadow-lg flex items-center gap-3 z-50 fade-in border border-white/5">
+    <span id="toastIcon" class="material-symbols-outlined text-green-400">check_circle</span>
+    <span id="toastText">Settings saved</span>
+</div>
+
+<!-- Bottom Navigation -->
+<nav class="fixed bottom-0 left-0 right-0 bg-white dark:bg-surface-dark border-t border-gray-200 dark:border-white/5 px-6 py-2 max-w-md mx-auto">
+    <div class="flex justify-between items-center">
+        <a href="index.html" class="flex flex-col items-center gap-1 text-slate-500">
+            <span class="material-symbols-outlined">dashboard</span>
+            <span class="text-xs">Home</span>
+        </a>
+        <a href="automation.html" class="flex flex-col items-center gap-1 text-slate-500">
+            <span class="material-symbols-outlined">smart_toy</span>
+            <span class="text-xs">Automation</span>
+        </a>
+        <a href="voice.html" class="flex flex-col items-center gap-1">
+            <div class="w-12 h-12 -mt-6 bg-primary rounded-full flex items-center justify-center text-white shadow-lg">
+                <span class="material-symbols-outlined">mic</span>
+            </div>
+        </a>
+        <a href="energy.html" class="flex flex-col items-center gap-1 text-slate-500">
+            <span class="material-symbols-outlined">bolt</span>
+            <span class="text-xs">Energy</span>
+        </a>
+        <a href="settings.html" class="flex flex-col items-center gap-1 text-primary">
+            <span class="material-symbols-outlined">settings</span>
+            <span class="text-xs font-medium">Settings</span>
+        </a>
+    </div>
+</nav>
+
+<script>
+// ============ STATE ============
+const state = {
+    settings: {
+        darkMode: true,
+        notifications: true,
+        voiceControl: true,
+        biometric: true
+    },
+    profile: {
+        name: 'Alex Johnson',
+        email: 'alex.johnson@email.com',
+        phone: '+1 (555) 123-4567'
+    },
+    devices: [
+        { id: 1, name: 'Living Room Light', type: 'light', room: 'Living Room', online: true },
+        { id: 2, name: 'Bedroom Light', type: 'light', room: 'Bedroom', online: true },
+        { id: 3, name: 'Kitchen Light', type: 'light', room: 'Kitchen', online: true },
+        { id: 4, name: 'Nest Thermostat', type: 'thermostat', room: 'Living Room', online: true },
+        { id: 5, name: 'Front Door Lock', type: 'lock', room: 'Entrance', online: true },
+        { id: 6, name: 'Back Door Lock', type: 'lock', room: 'Kitchen', online: true },
+        { id: 7, name: 'Living Room TV', type: 'tv', room: 'Living Room', online: false },
+        { id: 8, name: 'Front Porch Camera', type: 'camera', room: 'Entrance', online: true },
+        { id: 9, name: 'Backyard Camera', type: 'camera', room: 'Backyard', online: true },
+        { id: 10, name: 'Garage Door', type: 'garage', room: 'Garage', online: true },
+        { id: 11, name: 'Smart Speaker', type: 'speaker', room: 'Living Room', online: true },
+        { id: 12, name: 'Bedroom Speaker', type: 'speaker', room: 'Bedroom', online: true }
+    ],
+    family: [
+        { id: 1, name: 'Alex Johnson', role: 'Owner', avatar: 'A', online: true },
+        { id: 2, name: 'Sarah Johnson', role: 'Admin', avatar: 'S', online: true },
+        { id: 3, name: 'Mike Johnson', role: 'Member', avatar: 'M', online: false },
+        { id: 4, name: 'Emma Johnson', role: 'Member', avatar: 'E', online: true }
+    ]
+};
+
+// Load from localStorage
+function loadState() {
+    const saved = localStorage.getItem('settingsState');
+    if (saved) Object.assign(state, JSON.parse(saved));
+    updateUI();
+}
+
+function saveState() {
+    localStorage.setItem('settingsState', JSON.stringify(state));
+}
+
+function updateUI() {
+    document.getElementById('darkModeToggle').checked = state.settings.darkMode;
+    document.getElementById('notificationsToggle').checked = state.settings.notifications;
+    document.getElementById('voiceControlToggle').checked = state.settings.voiceControl;
+    document.getElementById('biometricToggle').checked = state.settings.biometric;
+    document.getElementById('userName').textContent = state.profile.name;
+    document.getElementById('userEmail').textContent = state.profile.email;
+    document.getElementById('deviceCount').textContent = state.devices.length;
+    document.getElementById('familyCount').textContent = state.family.length;
+}
+
+// ============ TOAST ============
+function showToast(text, icon = 'check_circle', color = 'text-green-400') {
+    const toast = document.getElementById('toast');
+    document.getElementById('toastText').textContent = text;
+    document.getElementById('toastIcon').textContent = icon;
+    document.getElementById('toastIcon').className = `material-symbols-outlined ${color}`;
+    toast.classList.remove('hidden');
+    setTimeout(() => toast.classList.add('hidden'), 3000);
+}
+
+// ============ TOGGLE SETTINGS ============
+function toggleSetting(setting) {
+    state.settings[setting] = !state.settings[setting];
+    const settingNames = {
+        darkMode: 'Dark Mode',
+        notifications: 'Notifications',
+        voiceControl: 'Voice Control',
+        biometric: 'Biometric Login'
+    };
+    showToast(`${settingNames[setting]} ${state.settings[setting] ? 'enabled' : 'disabled'}`);
+    saveState();
+}
+
+
+
+// ============ PROFILE ============
+function openProfileEditor() {
+    document.getElementById('editName').value = state.profile.name;
+    document.getElementById('editEmail').value = state.profile.email;
+    document.getElementById('editPhone').value = state.profile.phone;
+
+    document.getElementById('profileModal').classList.remove('hidden');
+}
+
+function closeProfileEditor() {
+    document.getElementById('profileModal').classList.add('hidden');
+}
+
+function saveProfile() {
+    state.profile.name = document.getElementById('editName').value;
+    state.profile.email = document.getElementById('editEmail').value;
+    state.profile.phone = document.getElementById('editPhone').value;
+    updateUI();
+    closeProfileEditor();
+    showToast('Profile updated successfully');
+    saveState();
+}
+
+// ============ PASSWORD ============
+function openChangePassword() {
+    event.preventDefault();
+    document.getElementById('passwordModal').classList.remove('hidden');
+}
+
+function closeChangePassword() {
+    document.getElementById('passwordModal').classList.add('hidden');
+    document.getElementById('currentPassword').value = '';
+    document.getElementById('newPassword').value = '';
+    document.getElementById('confirmPassword').value = '';
+}
+
+function changePassword() {
+    const current = document.getElementById('currentPassword').value;
+    const newPass = document.getElementById('newPassword').value;
+    const confirm = document.getElementById('confirmPassword').value;
+
+    if (!current || !newPass || !confirm) {
+        showToast('Please fill all fields', 'error', 'text-red-400');
+        return;
+    }
+    if (newPass !== confirm) {
+        showToast('Passwords do not match', 'error', 'text-red-400');
+        document.getElementById('confirmPassword').classList.add('shake');
+        setTimeout(() => document.getElementById('confirmPassword').classList.remove('shake'), 300);
+        return;
+    }
+    if (newPass.length < 8) {
+        showToast('Password must be at least 8 characters', 'error', 'text-red-400');
+        return;
+    }
+
+    closeChangePassword();
+    showToast('Password changed successfully', 'lock', 'text-green-400');
+}
+
+// ============ CONNECTED DEVICES ============
+function openConnectedDevices() {
+    event.preventDefault();
+    const icons = { light: 'lightbulb', thermostat: 'thermostat', lock: 'lock', tv: 'tv', camera: 'videocam', garage: 'garage', speaker: 'speaker' };
+    const colors = { light: 'yellow', thermostat: 'blue', lock: 'green', tv: 'purple', camera: 'red', garage: 'orange', speaker: 'indigo' };
+
+    document.getElementById('devicesList').innerHTML = state.devices.map(d => `
+        <div class="flex items-center justify-between p-3 bg-[#111a22] rounded-xl">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-full bg-${colors[d.type]}-500/20 flex items-center justify-center">
+                    <span class="material-symbols-outlined text-${colors[d.type]}-400">${icons[d.type]}</span>
+                </div>
+                <div>
+                    <p class="font-medium">${d.name}</p>
+                    <p class="text-xs text-[#92adc9]">${d.room}</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full ${d.online ? 'bg-green-400' : 'bg-gray-500'}"></span>
+                <span class="text-xs text-[#92adc9]">${d.online ? 'Online' : 'Offline'}</span>
+            </div>
+        </div>
+    `).join('');
+    document.getElementById('devicesModal').classList.remove('hidden');
+}
+
+function closeConnectedDevices() {
+    document.getElementById('devicesModal').classList.add('hidden');
+}
+
+// ============ FAMILY MEMBERS ============
+function openFamilyMembers() {
+    event.preventDefault();
+    const roleColors = { Owner: 'primary', Admin: 'purple', Member: 'gray' };
+
+    document.getElementById('familyList').innerHTML = state.family.map(f => `
+        <div class="flex items-center justify-between p-3 bg-[#111a22] rounded-xl">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-full bg-primary/20 flex items-center justify-center text-primary font-bold">
+                    ${f.avatar}
+                </div>
+                <div>
+                    <p class="font-medium">${f.name}</p>
+                    <p class="text-xs text-${roleColors[f.role]}-400">${f.role}</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full ${f.online ? 'bg-green-400' : 'bg-gray-500'}"></span>
+                <span class="text-xs text-[#92adc9]">${f.online ? 'Online' : 'Offline'}</span>
+            </div>
+        </div>
+    `).join('');
+
+    document.getElementById('familyModal').classList.remove('hidden');
+}
+
+function closeFamilyMembers() {
+    document.getElementById('familyModal').classList.add('hidden');
+}
+
+// ============ HOME SETTINGS ============
+function openHomeSettings() {
+    event.preventDefault();
+    showToast('Home Settings coming soon', 'home', 'text-primary');
+}
+
+// ============ HELP CENTER ============
+function openHelpCenter() {
+    event.preventDefault();
+    showToast('Help Center coming soon', 'help', 'text-primary');
+}
+
+// ============ ABOUT ============
+function openAbout() {
+    event.preventDefault();
+    document.getElementById('aboutModal').classList.remove('hidden');
+}
+
+function closeAbout() {
+    document.getElementById('aboutModal').classList.add('hidden');
+}
+
+// ============ LOGOUT ============
+function showLogoutConfirm() {
+    document.getElementById('logoutModal').classList.remove('hidden');
+}
+
+function closeLogoutConfirm() {
+    document.getElementById('logoutModal').classList.add('hidden');
+}
+
+function confirmLogout() {
+    closeLogoutConfirm();
+    localStorage.clear();
+    showToast('All data cleared!', 'logout', 'text-red-400');
+}
+
+// ============ INIT ============
+loadState();
+</script>
+</body></html>

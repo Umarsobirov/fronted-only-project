@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport"/>
+<title>Voice Control</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script>
+    tailwind.config = {
+        darkMode: "class",
+        theme: {
+            extend: {
+                colors: {
+                    "primary": "#137fec",
+                    "background-light": "#f6f7f8",
+                    "background-dark": "#101922",
+                    "surface-dark": "#233648",
+                },
+                fontFamily: {
+                    "display": ["Inter", "sans-serif"]
+                },
+            },
+        },
+    }
+</script>
+<style>
+    @keyframes pulse-ring {
+        0% { transform: scale(0.8); opacity: 1; }
+        100% { transform: scale(1.5); opacity: 0; }
+    }
+    .pulse-ring { animation: pulse-ring 1.5s ease-out infinite; }
+</style>
+</head>
+<body class="bg-background-light dark:bg-background-dark font-display text-slate-900 dark:text-white antialiased">
+<div class="min-h-screen max-w-md mx-auto pb-20 flex flex-col">
+    <!-- Header -->
+    <header class="p-4 flex items-center gap-4">
+        <a href="index.html" class="p-2 -ml-2">
+            <span class="material-symbols-outlined">arrow_back</span>
+        </a>
+        <h1 class="text-xl font-bold">Voice Control</h1>
+    </header>
+
+    <!-- Voice Assistant -->
+    <div class="flex-1 flex flex-col items-center justify-center px-4">
+        <div class="relative mb-8">
+            <div class="absolute inset-0 w-32 h-32 rounded-full bg-primary/20 pulse-ring"></div>
+            <div class="absolute inset-0 w-32 h-32 rounded-full bg-primary/30 pulse-ring" style="animation-delay: 0.5s"></div>
+            <button class="relative w-24 h-24 rounded-full bg-gradient-to-br from-primary to-blue-600 flex items-center justify-center text-white shadow-xl">
+                <span class="material-symbols-outlined text-4xl">mic</span>
+            </button>
+        </div>
+        <h2 class="text-xl font-bold mb-2">Tap to speak</h2>
+        <p class="text-slate-500 text-center">Or say "Hey SmartHome" to activate</p>
+    </div>
+
+    <!-- Quick Commands -->
+    <section class="px-4 mb-6">
+        <h3 class="font-bold mb-3">Quick Commands</h3>
+        <div class="space-y-2">
+            <button class="w-full text-left px-4 py-3 rounded-xl bg-white dark:bg-surface-dark flex items-center gap-3">
+                <span class="material-symbols-outlined text-primary">lightbulb</span>
+                <span class="text-sm">"Turn on living room lights"</span>
+            </button>
+            <button class="w-full text-left px-4 py-3 rounded-xl bg-white dark:bg-surface-dark flex items-center gap-3">
+                <span class="material-symbols-outlined text-primary">thermostat</span>
+                <span class="text-sm">"Set temperature to 70"</span>
+            </button>
+            <button class="w-full text-left px-4 py-3 rounded-xl bg-white dark:bg-surface-dark flex items-center gap-3">
+                <span class="material-symbols-outlined text-primary">lock</span>
+                <span class="text-sm">"Lock all doors"</span>
+            </button>
+        </div>
+    </section>
+
+    <!-- Recent Commands -->
+    <section class="px-4">
+        <h3 class="font-bold mb-3">Recent</h3>
+        <div class="space-y-2">
+            <div class="flex items-center gap-3 p-3 bg-white dark:bg-surface-dark rounded-xl">
+                <div class="w-8 h-8 rounded-full bg-green-100 dark:bg-green-500/20 flex items-center justify-center text-green-500">
+                    <span class="material-symbols-outlined text-lg">check</span>
+                </div>
+                <div class="flex-1">
+                    <p class="text-sm font-medium">"Turn off all the lights"</p>
+                    <p class="text-xs text-slate-500">2 min ago</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-3 p-3 bg-white dark:bg-surface-dark rounded-xl">
+                <div class="w-8 h-8 rounded-full bg-green-100 dark:bg-green-500/20 flex items-center justify-center text-green-500">
+                    <span class="material-symbols-outlined text-lg">check</span>
+                </div>
+                <div class="flex-1">
+                    <p class="text-sm font-medium">"Set temperature to 72"</p>
+                    <p class="text-xs text-slate-500">15 min ago</p>
+                </div>
+            </div>
+        </div>
+    </section>
+</div>
+
+<!-- Bottom Navigation -->
+<nav class="fixed bottom-0 left-0 right-0 bg-white dark:bg-surface-dark border-t border-gray-200 dark:border-white/5 px-6 py-2 max-w-md mx-auto">
+    <div class="flex justify-between items-center">
+        <a href="index.html" class="flex flex-col items-center gap-1 text-slate-500">
+            <span class="material-symbols-outlined">dashboard</span>
+            <span class="text-xs">Home</span>
+        </a>
+        <a href="automation.html" class="flex flex-col items-center gap-1 text-slate-500">
+            <span class="material-symbols-outlined">smart_toy</span>
+            <span class="text-xs">Automation</span>
+        </a>
+        <a href="voice.html" class="flex flex-col items-center gap-1">
+            <div class="w-12 h-12 -mt-6 bg-primary rounded-full flex items-center justify-center text-white shadow-lg">
+                <span class="material-symbols-outlined">mic</span>
+            </div>
+        </a>
+        <a href="energy.html" class="flex flex-col items-center gap-1 text-slate-500">
+            <span class="material-symbols-outlined">bolt</span>
+            <span class="text-xs">Energy</span>
+        </a>
+        <a href="settings.html" class="flex flex-col items-center gap-1 text-slate-500">
+            <span class="material-symbols-outlined">settings</span>
+            <span class="text-xs">Settings</span>
+        </a>
+    </div>
+</nav>
+
+<script>
+// ============ INIT ============
+// Initialize page
+document.addEventListener('DOMContentLoaded', function() {
+    // Page is ready
+});
+</script>
+</body></html>
+

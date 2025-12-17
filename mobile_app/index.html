@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport"/>
+<title>Smart Home Dashboard</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script>
+    tailwind.config = {
+        darkMode: "class",
+        theme: {
+            extend: {
+                colors: {
+                    "primary": "#137fec",
+                    "background-light": "#f6f7f8",
+                    "background-dark": "#101922",
+                    "surface-dark": "#233648",
+                },
+                fontFamily: {
+                    "display": ["Inter", "sans-serif"]
+                },
+            },
+        },
+    }
+</script>
+<style>
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .transition-all { transition: all 0.25s ease; }
+    @keyframes pulse-mic { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.1); } }
+    .listening { animation: pulse-mic 1s infinite; }
+</style>
+</head>
+<body class="bg-background-light dark:bg-background-dark font-display text-slate-900 dark:text-white antialiased">
+<div class="min-h-screen max-w-md mx-auto pb-20">
+    <!-- Header -->
+    <header class="p-4 flex items-center justify-between">
+        <div>
+            <p id="greeting" class="text-slate-500 dark:text-[#92adc9] text-sm">Good Morning,</p>
+            <h1 class="text-xl font-bold">Welcome, Umarbek</h1>
+        </div>
+        <div class="flex items-center gap-3">
+            <!-- Notification Bell -->
+            <button id="notifBtn" class="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-white/5 relative">
+                <span class="material-symbols-outlined">notifications</span>
+                <span id="notifDot" class="absolute top-1 right-1 w-2 h-2 bg-red-500 rounded-full"></span>
+            </button>
+            <!-- User Avatar -->
+            <button id="avatarBtn" class="bg-center bg-no-repeat bg-cover rounded-full h-10 w-10" style='background-image: url("https://lh3.googleusercontent.com/aida-public/AB6AXuDlSte0HIVM7Cn9-Pj06OEyMW03zOntgVOEow4O9nCjwSLy7mJWglHOkp9rz69cNjlRQpQz-_GSOlTR2u69Mspfa7-nAuUkIdJVdO4LaUSOGdlY_x7dyowlIu8E2k00Xec8CjcxH7wJu0UVaSFRMcSc_gZaEekQs8TA_rvzwCNF8zHkp-ntDhf1jYA_-8mfgAOs8qTurHxVSMzabAtA9bzy3oD69yYJgPKG86S9bT_kie8mUPUZyBlWbbZd-RwjFfF43no-jH2GPvhQ");'></button>
+        </div>
+    </header>
+
+    <!-- Notification Panel (Hidden by default) -->
+    <div id="notifPanel" class="hidden fixed inset-0 z-50">
+        <div class="absolute inset-0 bg-black/50" onclick="closeNotifications()"></div>
+        <div class="absolute top-16 right-4 left-4 max-w-sm mx-auto bg-white dark:bg-surface-dark rounded-2xl shadow-xl overflow-hidden">
+            <div class="p-4 border-b border-gray-100 dark:border-white/5 flex justify-between items-center">
+                <h3 class="font-bold">Notifications</h3>
+                <button onclick="clearNotifications()" class="text-primary text-sm" id="clearAllBtn">Clear all</button>
+            </div>
+            <div id="notifList" class="max-h-80 overflow-y-auto">
+                <!-- Notifications will be inserted here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Profile Menu (Hidden by default) -->
+    <div id="profileMenu" class="hidden fixed inset-0 z-50">
+        <div class="absolute inset-0 bg-black/50" onclick="closeProfile()"></div>
+        <div class="absolute top-16 right-4 w-48 bg-white dark:bg-surface-dark rounded-2xl shadow-xl overflow-hidden">
+            <a href="settings.html" class="flex items-center gap-3 p-4 hover:bg-gray-50 dark:hover:bg-white/5">
+                <span class="material-symbols-outlined text-slate-500">person</span>
+                <span>Profile</span>
+            </a>
+            <a href="settings.html" class="flex items-center gap-3 p-4 hover:bg-gray-50 dark:hover:bg-white/5">
+                <span class="material-symbols-outlined text-slate-500">tune</span>
+                <span>Preferences</span>
+            </a>
+            <button onclick="clearAllData()" class="flex items-center gap-3 p-4 hover:bg-gray-50 dark:hover:bg-white/5 text-red-500 w-full text-left">
+                <span class="material-symbols-outlined">logout</span>
+                <span>Clear Data</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Weather Card -->
+    <div class="px-4 mb-4">
+        <div class="bg-gradient-to-r from-primary to-blue-600 rounded-2xl p-4 text-white flex items-center justify-between">
+            <div>
+                <p class="text-sm opacity-80">Today's Weather</p>
+                <p id="tempDisplay" class="text-2xl font-bold">72°F</p>
+                <p id="humidityDisplay" class="text-sm opacity-80">Humidity 45%</p>
+            </div>
+            <span class="material-symbols-outlined text-5xl opacity-80">cloud</span>
+        </div>
+    </div>
+
+    <!-- Quick Scenes -->
+    <section class="px-4 mb-6">
+        <h2 class="text-lg font-bold mb-3">Quick Scenes</h2>
+        <div id="scenesContainer" class="flex gap-3 overflow-x-auto no-scrollbar">
+            <button data-scene="home" class="scene-btn flex flex-col items-center gap-2 px-5 py-3 rounded-xl bg-primary text-white shrink-0 transition-all">
+                <span class="material-symbols-outlined">home</span>
+                <span class="text-sm font-medium">Home</span>
+            </button>
+            <button data-scene="away" class="scene-btn flex flex-col items-center gap-2 px-5 py-3 rounded-xl bg-white dark:bg-surface-dark shrink-0 transition-all">
+                <span class="material-symbols-outlined text-slate-500">directions_walk</span>
+                <span class="text-sm font-medium">Away</span>
+            </button>
+            <button data-scene="movie" class="scene-btn flex flex-col items-center gap-2 px-5 py-3 rounded-xl bg-white dark:bg-surface-dark shrink-0 transition-all">
+                <span class="material-symbols-outlined text-slate-500">movie</span>
+                <span class="text-sm font-medium">Movie</span>
+            </button>
+            <button data-scene="sleep" class="scene-btn flex flex-col items-center gap-2 px-5 py-3 rounded-xl bg-white dark:bg-surface-dark shrink-0 transition-all">
+                <span class="material-symbols-outlined text-slate-500">bedtime</span>
+                <span class="text-sm font-medium">Sleep</span>
+            </button>
+        </div>
+    </section>
+
+    <!-- Room Filter -->
+    <section class="px-4 mb-4">
+        <div id="roomFilter" class="flex gap-2 overflow-x-auto no-scrollbar">
+            <button data-room="all" class="room-btn px-4 py-2 rounded-full bg-primary text-white text-sm font-medium shrink-0 transition-all">All Rooms</button>
+            <button data-room="living" class="room-btn px-4 py-2 rounded-full bg-white dark:bg-surface-dark text-sm font-medium shrink-0 transition-all">Living Room</button>
+            <button data-room="bedroom" class="room-btn px-4 py-2 rounded-full bg-white dark:bg-surface-dark text-sm font-medium shrink-0 transition-all">Bedroom</button>
+            <button data-room="kitchen" class="room-btn px-4 py-2 rounded-full bg-white dark:bg-surface-dark text-sm font-medium shrink-0 transition-all">Kitchen</button>
+        </div>
+    </section>
+
+    <!-- Active Devices -->
+    <section class="px-4 mb-6">
+        <div class="flex items-center justify-between mb-3">
+            <h2 class="text-lg font-bold">Active Devices</h2>
+            <button class="text-primary text-sm font-medium">See all</button>
+        </div>
+        <div id="devicesGrid" class="grid grid-cols-2 gap-3">
+            <!-- Light Card -->
+            <div id="lightCard" data-room="living" class="device-card bg-white dark:bg-surface-dark p-4 rounded-2xl relative overflow-hidden transition-all cursor-pointer" onclick="openLightControl()">
+                <div class="flex justify-between items-start mb-4">
+                    <div id="lightIcon" class="bg-orange-100 dark:bg-orange-500/20 text-orange-500 rounded-full w-10 h-10 flex items-center justify-center transition-all">
+                        <span class="material-symbols-outlined text-xl">lightbulb</span>
+                    </div>
+                    <label class="relative flex h-6 w-11 cursor-pointer items-center rounded-full p-0.5 transition-all" onclick="event.stopPropagation()">
+                        <input id="lightToggle" type="checkbox" checked class="invisible absolute" onchange="toggleLight()"/>
+                        <div id="lightSwitch" class="absolute inset-0 rounded-full bg-primary transition-all"></div>
+                        <div id="lightKnob" class="relative h-5 w-5 rounded-full bg-white shadow-sm transition-all ml-auto"></div>
+                    </label>
+                </div>
+                <h3 class="font-semibold">Main Light</h3>
+                <p id="lightStatus" class="text-sm text-slate-500 dark:text-[#92adc9]">On • 80%</p>
+            </div>
+            <!-- Thermostat Card -->
+            <div id="thermostatCard" data-room="living" class="device-card bg-white dark:bg-surface-dark p-4 rounded-2xl cursor-pointer transition-all" onclick="openThermostat()">
+                <div class="flex justify-between items-start mb-4">
+                    <div class="bg-blue-100 dark:bg-blue-500/20 text-blue-500 rounded-full w-10 h-10 flex items-center justify-center">
+                        <span class="material-symbols-outlined text-xl">thermostat</span>
+                    </div>
+                    <span id="tempValue" class="text-xl font-bold">68°</span>
+                </div>
+                <h3 class="font-semibold">Nest</h3>
+                <p id="thermostatMode" class="text-sm text-slate-500">Cooling</p>
+            </div>
+            <!-- Security Card -->
+            <div id="doorCard" data-room="living" class="device-card bg-white dark:bg-surface-dark p-4 rounded-2xl transition-all">
+                <div class="flex justify-between items-start mb-4">
+                    <div id="doorIcon" class="bg-green-100 dark:bg-green-500/20 text-green-600 rounded-full w-10 h-10 flex items-center justify-center transition-all">
+                        <span class="material-symbols-outlined text-xl">lock</span>
+                    </div>
+                    <label class="relative flex h-6 w-11 cursor-pointer items-center rounded-full p-0.5 transition-all">
+                        <input id="doorToggle" type="checkbox" checked class="invisible absolute" onchange="toggleDoor()"/>
+                        <div id="doorSwitch" class="absolute inset-0 rounded-full bg-green-500 transition-all"></div>
+                        <div id="doorKnob" class="relative h-5 w-5 rounded-full bg-white shadow-sm transition-all ml-auto"></div>
+                    </label>
+                </div>
+                <h3 class="font-semibold">Front Door</h3>
+                <p id="doorStatus" class="text-sm text-green-600">Locked</p>
+            </div>
+            <!-- TV Card -->
+            <div id="tvCard" data-room="living" class="device-card bg-white dark:bg-surface-dark p-4 rounded-2xl transition-all">
+                <div class="flex justify-between items-start mb-4">
+                    <div id="tvIcon" class="bg-gray-100 dark:bg-gray-700 text-gray-500 rounded-full w-10 h-10 flex items-center justify-center transition-all">
+                        <span class="material-symbols-outlined text-xl">tv</span>
+                    </div>
+                    <label class="relative flex h-6 w-11 cursor-pointer items-center rounded-full p-0.5 transition-all">
+                        <input id="tvToggle" type="checkbox" class="invisible absolute" onchange="toggleTV()"/>
+                        <div id="tvSwitch" class="absolute inset-0 rounded-full bg-gray-200 dark:bg-[#111a22] transition-all"></div>
+                        <div id="tvKnob" class="relative h-5 w-5 rounded-full bg-white shadow-sm transition-all"></div>
+                    </label>
+                </div>
+                <h3 class="font-semibold">Living Room TV</h3>
+                <p id="tvStatus" class="text-sm text-slate-500">Off</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Now Playing -->
+    <section class="px-4 mb-6">
+        <h2 class="text-lg font-bold mb-3">Now Playing</h2>
+        <div class="bg-white dark:bg-surface-dark p-4 rounded-2xl flex items-center gap-4">
+            <div id="albumArt" class="h-16 w-16 rounded-xl bg-gradient-to-br from-primary to-purple-600 flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-white text-3xl">music_note</span>
+            </div>
+            <div class="flex-1 min-w-0">
+                <p id="trackTitle" class="font-semibold truncate">Fairytale</p>
+                <p id="trackArtist" class="text-sm text-slate-500 truncate">Alexander Rybak</p>
+            </div>
+            <div class="flex items-center gap-2">
+                <button id="prevBtn" class="text-slate-500 hover:text-primary transition-colors"><span class="material-symbols-outlined">skip_previous</span></button>
+                <button id="playPauseBtn" class="w-10 h-10 bg-primary rounded-full flex items-center justify-center text-white hover:bg-primary/90 transition-all">
+                    <span id="playPauseIcon" class="material-symbols-outlined">play_arrow</span>
+                </button>
+                <button id="nextBtn" class="text-slate-500 hover:text-primary transition-colors"><span class="material-symbols-outlined">skip_next</span></button>
+            </div>
+        </div>
+        <audio id="audioPlayer" preload="metadata"></audio>
+    </section>
+
+    <!-- Security Camera Preview -->
+    <section class="px-4">
+        <div class="flex items-center justify-between mb-3">
+            <h2 class="text-lg font-bold">Security</h2>
+            <a href="cameras.html" class="text-primary text-sm font-medium">View all</a>
+        </div>
+        <div class="relative w-full aspect-video rounded-2xl overflow-hidden bg-black">
+            <div class="absolute inset-0 bg-cover bg-center" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuDVb9Mt8Sxwq7H5y27f3tG-NtN9jD3KgbFSyxUtFK_qoUFGzG4poFg-Mhipl8q_Ma8uRetlDQUvp_nZ-B3uLbNSn2np4FcFhxpLV2tSAKt3TsIqJQyRLs_hlmdEi1eaB0QXNt2C912iIuWKaAOpPhR-IorEhCeKwOPV5LmciHVQhC8iHkupkXKLFMPd_UHw5_K6IMyNbD20JxExwh7Z4QsYYBDs0sAhfn5ivdLLmft5ycCO82jegX1uv5NOQxCRwQ-rP_v-33VDOROD');"></div>
+            <div class="absolute top-3 left-3 bg-red-500 text-white text-xs font-bold px-2 py-1 rounded flex items-center gap-1">
+                <div class="w-1.5 h-1.5 rounded-full bg-white animate-pulse"></div>
+                LIVE
+            </div>
+            <div class="absolute bottom-3 left-3 text-white font-medium text-sm">Front Porch</div>
+        </div>
+    </section>
+</div>
+
+<!-- Thermostat Modal -->
+<div id="thermostatModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4">
+    <div class="absolute inset-0 bg-black/50" onclick="closeThermostat()"></div>
+    <div class="relative bg-white dark:bg-surface-dark rounded-2xl p-6 w-full max-w-xs">
+        <h3 class="text-xl font-bold mb-6 text-center">Thermostat</h3>
+        <div class="text-center mb-6">
+            <span id="modalTemp" class="text-6xl font-bold">68</span>
+            <span class="text-2xl">°F</span>
+        </div>
+        <div class="flex justify-center gap-4 mb-6">
+            <button onclick="adjustTemp(-1)" class="w-14 h-14 rounded-full bg-blue-100 dark:bg-blue-500/20 text-blue-500 flex items-center justify-center text-2xl font-bold">−</button>
+            <button onclick="adjustTemp(1)" class="w-14 h-14 rounded-full bg-red-100 dark:bg-red-500/20 text-red-500 flex items-center justify-center text-2xl font-bold">+</button>
+        </div>
+        <div class="flex gap-2 justify-center">
+            <button onclick="setThermostatMode('cooling')" class="mode-btn px-4 py-2 rounded-full text-sm font-medium bg-blue-500 text-white">Cool</button>
+            <button onclick="setThermostatMode('heating')" class="mode-btn px-4 py-2 rounded-full text-sm font-medium bg-gray-200 dark:bg-gray-700">Heat</button>
+            <button onclick="setThermostatMode('eco')" class="mode-btn px-4 py-2 rounded-full text-sm font-medium bg-gray-200 dark:bg-gray-700">Eco</button>
+        </div>
+    </div>
+</div>
+
+<!-- Light Control Modal -->
+<div id="lightModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4">
+    <div class="absolute inset-0 bg-black/50" onclick="closeLightControl()"></div>
+    <div class="relative bg-white dark:bg-surface-dark rounded-2xl p-6 w-full max-w-xs">
+        <h3 class="text-xl font-bold mb-6 text-center">Main Light</h3>
+        <div class="text-center mb-4">
+            <span id="brightnessValue" class="text-4xl font-bold">80</span>
+            <span class="text-xl">%</span>
+        </div>
+        <input type="range" id="brightnessSlider" min="0" max="100" value="80" class="w-full h-2 bg-gray-200 dark:bg-gray-700 rounded-full appearance-none cursor-pointer accent-primary mb-6" oninput="updateBrightness(this.value)"/>
+        <button onclick="closeLightControl()" class="w-full py-3 bg-primary text-white rounded-xl font-medium">Done</button>
+    </div>
+</div>
+
+<!-- Voice Command Modal -->
+<div id="voiceModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4">
+    <div class="absolute inset-0 bg-black/70" onclick="closeVoice()"></div>
+    <div class="relative text-center">
+        <div id="voiceMic" class="w-24 h-24 rounded-full bg-primary flex items-center justify-center text-white mb-4 mx-auto listening">
+            <span class="material-symbols-outlined text-4xl">mic</span>
+        </div>
+        <p id="voiceText" class="text-white text-xl font-medium">Listening...</p>
+        <p id="voiceCommand" class="text-white/60 text-sm mt-2"></p>
+    </div>
+</div>
+
+<!-- Bottom Navigation -->
+<nav class="fixed bottom-0 left-0 right-0 bg-white dark:bg-surface-dark border-t border-gray-200 dark:border-white/5 px-6 py-2 max-w-md mx-auto">
+    <div class="flex justify-between items-center">
+        <a href="index.html" class="flex flex-col items-center gap-1 text-primary">
+            <span class="material-symbols-outlined">dashboard</span>
+            <span class="text-xs font-medium">Home</span>
+        </a>
+        <a href="automation.html" class="flex flex-col items-center gap-1 text-slate-500">
+            <span class="material-symbols-outlined">smart_toy</span>
+            <span class="text-xs">Automation</span>
+        </a>
+        <a href="voice.html" class="flex flex-col items-center gap-1">
+            <div class="w-12 h-12 -mt-6 bg-primary rounded-full flex items-center justify-center text-white shadow-lg">
+                <span class="material-symbols-outlined">mic</span>
+            </div>
+        </a>
+        <a href="energy.html" class="flex flex-col items-center gap-1 text-slate-500">
+            <span class="material-symbols-outlined">bolt</span>
+            <span class="text-xs">Energy</span>
+        </a>
+        <a href="settings.html" class="flex flex-col items-center gap-1 text-slate-500">
+            <span class="material-symbols-outlined">settings</span>
+            <span class="text-xs">Settings</span>
+        </a>
+    </div>
+</nav>
+
+<script>
+// ============ STATE MANAGEMENT ============
+const state = {
+    scene: 'home',
+    room: 'all',
+    devices: {
+        light: { on: true, brightness: 80, room: 'living' },
+        thermostat: { temp: 68, mode: 'cooling', room: 'living' },
+        door: { locked: true, room: 'living' },
+        tv: { on: false, room: 'living' }
+    },
+    notifications: [
+        { id: 1, text: 'Front door locked', time: '2 min ago', read: false, icon: 'lock' },
+        { id: 2, text: 'Temperature set to 68°F', time: '15 min ago', read: false, icon: 'thermostat' },
+        { id: 3, text: 'Motion detected at front porch', time: '1 hour ago', read: true, icon: 'sensors' }
+    ]
+};
+
+// Load state from localStorage
+function loadState() {
+    const saved = localStorage.getItem('smartHomeState');
+    if (saved) Object.assign(state, JSON.parse(saved));
+    updateAllUI();
+}
+
+// Save state to localStorage
+function saveState() {
+    localStorage.setItem('smartHomeState', JSON.stringify(state));
+}
+
+// ============ GREETING ============
+function updateGreeting() {
+    const hour = new Date().getHours();
+    const greeting = hour < 12 ? 'Good Morning,' : hour < 18 ? 'Good Afternoon,' : 'Good Evening,';
+    document.getElementById('greeting').textContent = greeting;
+}
+
+// ============ NOTIFICATIONS ============
+function openNotifications() {
+    document.getElementById('notifPanel').classList.remove('hidden');
+    renderNotifications();
+}
+
+function closeNotifications() {
+    document.getElementById('notifPanel').classList.add('hidden');
+}
+
+function renderNotifications() {
+    const list = document.getElementById('notifList');
+    if (state.notifications.length === 0) {
+        list.innerHTML = '<p class="p-4 text-center text-slate-500">No notifications</p>';
+        return;
+    }
+    list.innerHTML = state.notifications.map(n => `
+        <div class="flex items-center gap-3 p-4 border-b border-gray-100 dark:border-white/5 ${n.read ? 'opacity-60' : ''}" onclick="markRead(${n.id})">
+            <div class="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center text-primary">
+                <span class="material-symbols-outlined">${n.icon}</span>
+            </div>
+            <div class="flex-1">
+                <p class="font-medium text-sm">${n.text}</p>
+                <p class="text-xs text-slate-500">${n.time}</p>
+            </div>
+            ${!n.read ? '<div class="w-2 h-2 bg-primary rounded-full"></div>' : ''}
+        </div>
+    `).join('');
+}
+
+function markRead(id) {
+    const n = state.notifications.find(x => x.id === id);
+    if (n) n.read = true;
+    updateNotifDot();
+    renderNotifications();
+    saveState();
+}
+
+function clearNotifications() {
+    state.notifications = [];
+    updateNotifDot();
+    renderNotifications();
+    saveState();
+}
+
+function updateNotifDot() {
+    const unread = state.notifications.some(n => !n.read);
+    document.getElementById('notifDot').classList.toggle('hidden', !unread);
+}
+
+function addNotification(text, icon) {
+    state.notifications.unshift({ id: Date.now(), text, time: 'Just now', read: false, icon });
+    updateNotifDot();
+    saveState();
+}
+
+document.getElementById('notifBtn').addEventListener('click', openNotifications);
+
+// ============ PROFILE MENU ============
+function openProfile() {
+    document.getElementById('profileMenu').classList.remove('hidden');
+}
+
+function closeProfile() {
+    document.getElementById('profileMenu').classList.add('hidden');
+}
+
+document.getElementById('avatarBtn').addEventListener('click', openProfile);
+
+// ============ SCENES ============
+const sceneEffects = {
+    home: { light: { on: true, brightness: 80 }, thermostat: { temp: 72, mode: 'cooling' }, door: { locked: false }, tv: { on: false } },
+    away: { light: { on: false, brightness: 0 }, thermostat: { temp: 65, mode: 'eco' }, door: { locked: true }, tv: { on: false } },
+    movie: { light: { on: true, brightness: 20 }, thermostat: { temp: 70, mode: 'cooling' }, door: { locked: true }, tv: { on: true } },
+    sleep: { light: { on: false, brightness: 0 }, thermostat: { temp: 68, mode: 'eco' }, door: { locked: true }, tv: { on: false } }
+};
+
+document.querySelectorAll('.scene-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+        const scene = btn.dataset.scene;
+        state.scene = scene;
+        const effects = sceneEffects[scene];
+        Object.assign(state.devices.light, effects.light);
+        Object.assign(state.devices.thermostat, effects.thermostat);
+        Object.assign(state.devices.door, effects.door);
+        Object.assign(state.devices.tv, effects.tv);
+        updateAllUI();
+        const sceneName = scene === 'home' ? 'Home' : scene === 'away' ? 'Away' : scene === 'movie' ? 'Movie' : 'Sleep';
+        addNotification(`${sceneName} scene activated`, 'auto_awesome');
+        saveState();
+    });
+});
+
+function updateSceneUI() {
+    document.querySelectorAll('.scene-btn').forEach(btn => {
+        const isActive = btn.dataset.scene === state.scene;
+        btn.classList.toggle('bg-primary', isActive);
+        btn.classList.toggle('text-white', isActive);
+        btn.classList.toggle('bg-white', !isActive);
+        btn.classList.toggle('dark:bg-surface-dark', !isActive);
+        btn.querySelector('.material-symbols-outlined').classList.toggle('text-slate-500', !isActive);
+    });
+}
+
+// ============ ROOM FILTER ============
+document.querySelectorAll('.room-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+        state.room = btn.dataset.room;
+        updateRoomUI();
+        saveState();
+    });
+});
+
+function updateRoomUI() {
+    document.querySelectorAll('.room-btn').forEach(btn => {
+        const isActive = btn.dataset.room === state.room;
+        btn.classList.toggle('bg-primary', isActive);
+        btn.classList.toggle('text-white', isActive);
+        btn.classList.toggle('bg-white', !isActive);
+        btn.classList.toggle('dark:bg-surface-dark', !isActive);
+    });
+    // Filter devices
+    document.querySelectorAll('.device-card').forEach(card => {
+        const room = card.dataset.room;
+        card.style.display = (state.room === 'all' || room === state.room) ? 'block' : 'none';
+    });
+}
+
+// ============ LIGHT CONTROL ============
+function toggleLight() {
+    state.devices.light.on = !state.devices.light.on;
+    updateLightUI();
+    addNotification(`Main light turned ${state.devices.light.on ? 'on' : 'off'}`, 'lightbulb');
+    saveState();
+}
+
+function updateLightUI() {
+    const { on, brightness } = state.devices.light;
+    document.getElementById('lightToggle').checked = on;
+    document.getElementById('lightSwitch').className = `absolute inset-0 rounded-full transition-all ${on ? 'bg-primary' : 'bg-gray-200 dark:bg-[#111a22]'}`;
+    document.getElementById('lightKnob').className = `relative h-5 w-5 rounded-full bg-white shadow-sm transition-all ${on ? 'ml-auto' : ''}`;
+    document.getElementById('lightStatus').textContent = on ? `On • ${brightness}%` : 'Off';
+    document.getElementById('lightCard').classList.toggle('opacity-60', !on);
+    document.getElementById('lightIcon').className = `rounded-full w-10 h-10 flex items-center justify-center transition-all ${on ? 'bg-orange-100 dark:bg-orange-500/20 text-orange-500' : 'bg-gray-100 dark:bg-gray-700 text-gray-500'}`;
+}
+
+function openLightControl() {
+    if (!state.devices.light.on) return;
+    document.getElementById('lightModal').classList.remove('hidden');
+    document.getElementById('brightnessSlider').value = state.devices.light.brightness;
+    document.getElementById('brightnessValue').textContent = state.devices.light.brightness;
+}
+
+function closeLightControl() {
+    document.getElementById('lightModal').classList.add('hidden');
+}
+
+function updateBrightness(val) {
+    state.devices.light.brightness = parseInt(val);
+    document.getElementById('brightnessValue').textContent = val;
+    updateLightUI();
+    saveState();
+}
+
+// ============ THERMOSTAT ============
+function openThermostat() {
+    document.getElementById('thermostatModal').classList.remove('hidden');
+    document.getElementById('modalTemp').textContent = state.devices.thermostat.temp;
+    updateThermostatModeUI();
+}
+
+function closeThermostat() {
+    document.getElementById('thermostatModal').classList.add('hidden');
+}
+
+function adjustTemp(delta) {
+    state.devices.thermostat.temp = Math.max(60, Math.min(85, state.devices.thermostat.temp + delta));
+    document.getElementById('modalTemp').textContent = state.devices.thermostat.temp;
+    document.getElementById('tempValue').textContent = state.devices.thermostat.temp + '°';
+    addNotification(`Temperature set to ${state.devices.thermostat.temp}°F`, 'thermostat');
+    saveState();
+}
+
+function setThermostatMode(mode) {
+    state.devices.thermostat.mode = mode;
+    updateThermostatModeUI();
+    document.getElementById('thermostatMode').textContent = mode.charAt(0).toUpperCase() + mode.slice(1);
+    saveState();
+}
+
+function updateThermostatModeUI() {
+    document.querySelectorAll('.mode-btn').forEach(btn => {
+        const m = btn.textContent.toLowerCase();
+        const isActive = m === state.devices.thermostat.mode;
+        btn.className = `mode-btn px-4 py-2 rounded-full text-sm font-medium ${isActive ? (m === 'cool' ? 'bg-blue-500 text-white' : m === 'heat' ? 'bg-red-500 text-white' : 'bg-green-500 text-white') : 'bg-gray-200 dark:bg-gray-700'}`;
+    });
+}
+
+function updateThermostatUI() {
+    document.getElementById('tempValue').textContent = state.devices.thermostat.temp + '°';
+    document.getElementById('thermostatMode').textContent = state.devices.thermostat.mode.charAt(0).toUpperCase() + state.devices.thermostat.mode.slice(1);
+}
+
+// ============ DOOR LOCK ============
+function toggleDoor() {
+    state.devices.door.locked = !state.devices.door.locked;
+    updateDoorUI();
+    addNotification(`Front door ${state.devices.door.locked ? 'locked' : 'unlocked'}`, 'lock');
+    saveState();
+}
+
+function updateDoorUI() {
+    const locked = state.devices.door.locked;
+    document.getElementById('doorToggle').checked = locked;
+    document.getElementById('doorSwitch').className = `absolute inset-0 rounded-full transition-all ${locked ? 'bg-green-500' : 'bg-gray-200 dark:bg-[#111a22]'}`;
+    document.getElementById('doorKnob').className = `relative h-5 w-5 rounded-full bg-white shadow-sm transition-all ${locked ? 'ml-auto' : ''}`;
+    document.getElementById('doorStatus').textContent = locked ? 'Locked' : 'Unlocked';
+    document.getElementById('doorStatus').className = `text-sm ${locked ? 'text-green-600' : 'text-red-500'}`;
+    document.getElementById('doorIcon').className = `rounded-full w-10 h-10 flex items-center justify-center transition-all ${locked ? 'bg-green-100 dark:bg-green-500/20 text-green-600' : 'bg-red-100 dark:bg-red-500/20 text-red-500'}`;
+}
+
+// ============ TV ============
+function toggleTV() {
+    state.devices.tv.on = !state.devices.tv.on;
+    updateTVUI();
+    addNotification(`TV turned ${state.devices.tv.on ? 'on' : 'off'}`, 'tv');
+    saveState();
+}
+
+function updateTVUI() {
+    const on = state.devices.tv.on;
+    document.getElementById('tvToggle').checked = on;
+    document.getElementById('tvSwitch').className = `absolute inset-0 rounded-full transition-all ${on ? 'bg-primary' : 'bg-gray-200 dark:bg-[#111a22]'}`;
+    document.getElementById('tvKnob').className = `relative h-5 w-5 rounded-full bg-white shadow-sm transition-all ${on ? 'ml-auto' : ''}`;
+    document.getElementById('tvStatus').textContent = on ? 'On' : 'Off';
+    document.getElementById('tvCard').classList.toggle('opacity-60', !on);
+    document.getElementById('tvIcon').className = `rounded-full w-10 h-10 flex items-center justify-center transition-all ${on ? 'bg-purple-100 dark:bg-purple-500/20 text-purple-500' : 'bg-gray-100 dark:bg-gray-700 text-gray-500'}`;
+}
+
+
+// ============ MUSIC PLAYER ============
+const playlist = [
+    { title: "Fairytale", artist: "Alexander Rybak", src: "music/Fairytale - Alexander Rybak (FLAC).flac" },
+    { title: "Amore me", artist: "OKSII ft LKN", src: "music/OKSII ft LKN - Amore me  (Official Video).mp3" },
+    { title: "Track 1", artist: "Unknown", src: "music/2_5440607748708394120.mp3" },
+    { title: "Track 2", artist: "Unknown", src: "music/7042141597630932992.m4a" }
+];
+
+let currentTrack = 0;
+const audio = document.getElementById('audioPlayer');
+const playPauseBtn = document.getElementById('playPauseBtn');
+const playPauseIcon = document.getElementById('playPauseIcon');
+
+function loadTrack(index) {
+    currentTrack = index;
+    audio.src = playlist[index].src;
+    document.getElementById('trackTitle').textContent = playlist[index].title;
+    document.getElementById('trackArtist').textContent = playlist[index].artist;
+}
+
+function togglePlay() {
+    if (audio.paused) {
+        audio.play();
+        playPauseIcon.textContent = 'pause';
+    } else {
+        audio.pause();
+        playPauseIcon.textContent = 'play_arrow';
+    }
+}
+
+function nextTrack() {
+    currentTrack = (currentTrack + 1) % playlist.length;
+    loadTrack(currentTrack);
+    audio.play();
+    playPauseIcon.textContent = 'pause';
+}
+
+function prevTrack() {
+    currentTrack = (currentTrack - 1 + playlist.length) % playlist.length;
+    loadTrack(currentTrack);
+    audio.play();
+    playPauseIcon.textContent = 'pause';
+}
+
+playPauseBtn.addEventListener('click', togglePlay);
+document.getElementById('nextBtn').addEventListener('click', nextTrack);
+document.getElementById('prevBtn').addEventListener('click', prevTrack);
+audio.addEventListener('ended', nextTrack);
+loadTrack(0);
+
+// ============ VOICE CONTROL ============
+function openVoice() {
+    document.getElementById('voiceModal').classList.remove('hidden');
+    document.getElementById('voiceText').textContent = 'Listening...';
+    document.getElementById('voiceCommand').textContent = '';
+    
+    // Simulate voice recognition
+    setTimeout(() => {
+        const commands = [
+            { text: 'Turn off living room lights', action: () => { state.devices.light.on = false; updateLightUI(); } },
+            { text: 'Set temperature to 70', action: () => { state.devices.thermostat.temp = 70; updateThermostatUI(); } },
+            { text: 'Lock the front door', action: () => { state.devices.door.locked = true; updateDoorUI(); } }
+        ];
+        const cmd = commands[Math.floor(Math.random() * commands.length)];
+        document.getElementById('voiceCommand').textContent = `"${cmd.text}"`;
+        document.getElementById('voiceText').textContent = 'Processing...';
+        setTimeout(() => {
+            cmd.action();
+            addNotification(`Voice: ${cmd.text}`, 'mic');
+            document.getElementById('voiceText').textContent = 'Done!';
+            saveState();
+            setTimeout(closeVoice, 1000);
+        }, 1000);
+    }, 2000);
+}
+
+function closeVoice() {
+    document.getElementById('voiceModal').classList.add('hidden');
+}
+
+// ============ UPDATE ALL UI ============
+function updateAllUI() {
+    updateGreeting();
+    updateSceneUI();
+    updateRoomUI();
+    updateLightUI();
+    updateThermostatUI();
+    updateDoorUI();
+    updateTVUI();
+    updateNotifDot();
+}
+
+
+// ============ CLEAR DATA FUNCTION ============
+function clearAllData() {
+    if (confirm('Are you sure you want to clear all data? This will reset all settings.')) {
+        localStorage.clear();
+        showToast('All data cleared!', 'delete', 'text-red-400');
+        setTimeout(() => {
+            location.reload();
+        }, 1000);
+    }
+}
+
+// ============ INIT ============
+loadState();
+</script>
+</body></html>
